@@ -13,7 +13,11 @@ export const loginController = async (req: Request, res: Response) => {
     const result = await login(email, password);
     return successResponse(res, result, 'Login successful');
   } catch (err: any) {
-    return errorResponse(res, err.message, 401);
+    if (err.message === 'Invalid credentials') {
+      return errorResponse(res, 'Invalid email or password', 401);
+    }
+    console.error('Login Server Error:', err);
+    return errorResponse(res, 'Unable to sign in. Please try again shortly.', 500);
   }
 };
 

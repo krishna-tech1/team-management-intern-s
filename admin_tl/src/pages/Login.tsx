@@ -50,8 +50,16 @@ export default function Login() {
       navigate(dest, { replace: true })
     } catch (err: unknown) {
       let errMsg = err instanceof Error ? err.message : "Login failed"
-      if (errMsg === "Invalid credentials" || errMsg.toLowerCase().includes("credentials")) {
-        errMsg = "wrong password or incorrect email id"
+      if (
+        errMsg === "Invalid credentials" ||
+        errMsg.toLowerCase().includes("credentials") ||
+        errMsg.toLowerCase().includes("password") ||
+        errMsg.toLowerCase().includes("email")
+      ) {
+        errMsg = "Incorrect email address or password"
+      } else {
+        // Never expose raw database or backend internal errors to users
+        errMsg = "Unable to connect to service. Please try again shortly."
       }
       setError(errMsg)
     } finally {
