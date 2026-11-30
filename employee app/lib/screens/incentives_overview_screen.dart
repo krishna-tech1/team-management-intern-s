@@ -146,7 +146,7 @@ class IncentivesOverviewScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 1.4,
+                    childAspectRatio: 1.3,
                     children: [
                       _BreakdownCard(
                         icon: Icons.check_circle_outline,

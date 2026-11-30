@@ -80,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
+                      color: Colors.black.withOpacity(0.08),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
@@ -115,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.06),
+                        color: Colors.black.withOpacity(0.06),
                         blurRadius: 16,
                         offset: const Offset(0, 4),
                       ),
@@ -203,7 +203,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.5),
+                                  disabledBackgroundColor: AppColors.accent.withOpacity(0.5),
                                 ),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,

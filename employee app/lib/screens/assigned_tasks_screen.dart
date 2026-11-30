@@ -157,8 +157,9 @@ class _AssignedTasksScreenState extends State<AssignedTasksScreen> {
             // Header
             Row(
               children: [
-                const Text('Assigned Tasks', style: AppTextStyles.headlineLarge),
-                const Spacer(),
+                const Expanded(
+                  child: Text('Assigned Tasks', style: AppTextStyles.headlineLarge, overflow: TextOverflow.ellipsis),
+                ),
                 Consumer<TaskProvider>(
                   builder: (context, taskProvider, _) => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -192,7 +193,7 @@ class _AssignedTasksScreenState extends State<AssignedTasksScreen> {
                           width: 100,
                           height: 100,
                           decoration: BoxDecoration(
-                            color: AppColors.textMuted.withValues(alpha: 0.15),
+                            color: AppColors.textMuted.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: const Icon(Icons.inbox_outlined, size: 48, color: AppColors.textMuted),
@@ -286,8 +287,15 @@ class _AssignedTasksScreenState extends State<AssignedTasksScreen> {
                               children: [
                                 const Icon(Icons.location_on_outlined, size: 15, color: AppColors.textSecondary),
                                 const SizedBox(width: 4),
-                                Text(task.location, style: AppTextStyles.bodyMedium),
-                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Text(
+                                    task.location,
+                                    style: AppTextStyles.bodyMedium,
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
                                 const Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.textSecondary),
                                 const SizedBox(width: 4),
                                 Text(dateStr, style: AppTextStyles.bodyMedium),
@@ -308,8 +316,14 @@ class _AssignedTasksScreenState extends State<AssignedTasksScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                Text(task.status, style: AppTextStyles.bodyMedium),
-                                const Spacer(),
+                                Expanded(
+                                  child: Text(
+                                    task.status,
+                                    style: AppTextStyles.bodyMedium,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
                                 const Text(
                                   'VIEW DETAILS →',
                                   style: TextStyle(

@@ -12,7 +12,7 @@ export const getTLEmployees = async (
   const memberIds = await getTeamMemberIds(userId);
   const skip = (page - 1) * limit;
 
-  const where: any = { id: { in: memberIds }, isDeleted: false };
+  const where: any = { id: { in: memberIds }, isDeleted: false, user: { role: 'EMPLOYEE' } };
   if (status) where.status = status.toUpperCase();
   if (department) where.department = { contains: department, mode: 'insensitive' };
   if (search) {
@@ -33,6 +33,7 @@ export const getTLEmployees = async (
         id: true, employeeCode: true, firstName: true, lastName: true,
         email: true, phone: true, department: true, designation: true,
         status: true, isActive: true, joiningDate: true,
+        user: { select: { role: true } },
         taskAssignments: {
           select: {
             task: {

@@ -34,10 +34,11 @@ export const resolveTeamLead = async (userId: number) => {
         },
       });
 
-      // To make testing easier, auto-associate all other active employees to this team lead
+      // Auto-associate active field employees to this team lead
       const otherEmployees = await prisma.employee.findMany({
         where: {
           email: { not: user.email },
+          user: { role: 'EMPLOYEE' },
           isDeleted: false,
         },
       });

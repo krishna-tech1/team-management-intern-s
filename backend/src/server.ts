@@ -1,4 +1,7 @@
 import http from 'http';
+import net from 'net';
+import path from 'path';
+import fs from 'fs';
 import app from './app';
 import { config } from './config/index';
 import { logger } from './utils/logger';
@@ -8,8 +11,57 @@ import { createSuperAdmin } from './modules/auth/createsuperadmin';
 const server = http.createServer(app);
 const port = config.port;
 
+let embeddedPgInstance: any = null;
+
+async function isPortOpen(portNum: number, host = '127.0.0.1'): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = new net.Socket();
+    socket.setTimeout(1000);
+    socket.once('connect', () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once('timeout', () => {
+      socket.destroy();
+      resolve(false);
+    });
+    socket.once('error', () => {
+      resolve(false);
+    });
+    socket.connect(portNum, host);
+  });
+}
+
+async function ensureDatabaseRunning() {
+  const isRunning = await isPortOpen(5432);
+  if (isRunning) {
+    logger.info('✅ PostgreSQL is reachable on port 5432');
+    return;
+  }
+
+  logger.info('⚡ Port 5432 not reachable. Starting embedded PostgreSQL...');
+  const EmbeddedPostgres = require('embedded-postgres').default;
+  const dbDir = path.resolve(__dirname, '..', 'pgdata');
+  embeddedPgInstance = new EmbeddedPostgres({
+    databaseDir: dbDir,
+    port: 5432,
+    user: 'postgres',
+    password: 'password',
+    persistent: true,
+  });
+
+  if (!fs.existsSync(dbDir)) {
+    logger.info('📦 Initialising local PostgreSQL database in pgdata...');
+    await embeddedPgInstance.initialise();
+  }
+
+  await embeddedPgInstance.start();
+  logger.info('✅ Embedded PostgreSQL running on port 5432');
+}
+
 async function main() {
   try {
+    await ensureDatabaseRunning();
     await prisma.$connect();
 
     await createSuperAdmin();
@@ -41,6 +93,8 @@ process.on('unhandledRejection', (reason) => {
 process.on('SIGTERM', async () => {
   await prisma.$disconnect();
   server.close();
+  if (embeddedPgInstance) {
+    await embeddedPgInstance.stop();
+  }
   logger.info('Server closed');
 });
-// Force dev server reload to pick up new DATABASE_URL environment variable

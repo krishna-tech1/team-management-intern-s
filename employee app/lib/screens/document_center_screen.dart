@@ -257,7 +257,7 @@ class _DocumentCenterScreenState extends State<DocumentCenterScreen> {
                   const Text('Associated Task (Optional)', style: AppTextStyles.titleLarge),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<int>(
-                    initialValue: _selectedTaskId,
+                    value: _selectedTaskId,
                     items: [
                       const DropdownMenuItem<int>(
                         value: null,
