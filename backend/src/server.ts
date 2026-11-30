@@ -40,23 +40,27 @@ async function ensureDatabaseRunning() {
   }
 
   logger.info('⚡ Port 5432 not reachable. Starting embedded PostgreSQL...');
-  const EmbeddedPostgres = require('embedded-postgres').default;
-  const dbDir = path.resolve(__dirname, '..', 'pgdata');
-  embeddedPgInstance = new EmbeddedPostgres({
-    databaseDir: dbDir,
-    port: 5432,
-    user: 'postgres',
-    password: 'password',
-    persistent: true,
-  });
+  try {
+    const EmbeddedPostgres = require('embedded-postgres').default;
+    const dbDir = path.resolve(__dirname, '..', 'pgdata');
+    embeddedPgInstance = new EmbeddedPostgres({
+      databaseDir: dbDir,
+      port: 5432,
+      user: 'postgres',
+      password: 'password',
+      persistent: true,
+    });
 
-  if (!fs.existsSync(dbDir)) {
-    logger.info('📦 Initialising local PostgreSQL database in pgdata...');
-    await embeddedPgInstance.initialise();
+    if (!fs.existsSync(dbDir)) {
+      logger.info('📦 Initialising local PostgreSQL database in pgdata...');
+      await embeddedPgInstance.initialise();
+    }
+
+    await embeddedPgInstance.start();
+    logger.info('✅ Embedded PostgreSQL running on port 5432');
+  } catch (err: any) {
+    logger.warn('⚠️ Could not start embedded PostgreSQL (skipping for cloud/remote database): ' + err.message);
   }
-
-  await embeddedPgInstance.start();
-  logger.info('✅ Embedded PostgreSQL running on port 5432');
 }
 
 async function main() {

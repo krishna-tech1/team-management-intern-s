@@ -15,8 +15,6 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.1",
-    "@embedded-postgres/windows-x64": "^19.0.0-beta.20",
     "@prisma/client": "^5.15.0",
     "@types/multer": "^2.1.0",
     "bcryptjs": "^3.0.3",
@@ -25,13 +23,17 @@
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
     "dotenv": "^16.4.3",
-    "embedded-postgres": "^19.0.0-beta.20",
     "express": "^4.18.4",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.2.0",
     "pg": "^8.11.1",
-    "pglite-server": "^0.1.5",
     "zod": "^4.4.3"
+  },
+  "optionalDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@embedded-postgres/windows-x64": "^19.0.0-beta.20",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "pglite-server": "^0.1.5"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
