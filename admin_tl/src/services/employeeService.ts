@@ -14,8 +14,11 @@ const getPrefix = () => {
 };
 
 const mapEmployee = (emp: any): Employee => {
-  const score = emp.performanceScore ?? 85;
-  const incentiveEarned = score >= 90 ? 10000 : score >= 80 ? 5000 : 0;
+  const score = emp.performanceScore ?? emp.performance?.performanceRating ?? (emp.efficiency?.efficiencyScore ? Math.round(emp.efficiency.efficiencyScore) : 0);
+  const dbIncentivesTotal = Array.isArray(emp.incentives)
+    ? emp.incentives.reduce((sum: number, inc: any) => sum + (Number(inc.amount) || 0), 0)
+    : (Number(emp.incentiveEarned) || 0);
+  const incentiveEarned = dbIncentivesTotal;
   
   const tasks = emp.taskAssignments ? emp.taskAssignments.map((ta: any) => ta.task).filter(Boolean) : [];
   const assignedTasksCount = emp.taskAssignments ? tasks.length : (emp.assignedTasks || 0);
