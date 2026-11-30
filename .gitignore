@@ -14,8 +14,13 @@ admin_tl/dist/
 employee app/build/
 
 # Environment files
+.env
+.env.*
+*.env
 backend/.env
 .env.local
+!*.example
+!admin_tl/.env.production
 
 # Flutter local metadata
 employee app/.dart_tool/
