@@ -8,11 +8,7 @@
   ],
   "routes": [
     {
-      "src": "/health",
-      "dest": "backend/src/app.ts"
-    },
-    {
-      "src": "/api/(.*)",
+      "src": "/(.*)",
       "dest": "backend/src/app.ts"
     }
   ]
