@@ -10,17 +10,11 @@ export const login = async (email: string, password: string) => {
     },
   });
 
-  console.log('==========================');
-  console.log('Email received:', email);
-  console.log('User found:', user);
-
   if (!user) {
-    console.log('❌ User not found');
     throw new Error('Invalid credentials');
   }
 
   if (user.isDeleted) {
-    console.log('❌ User is deleted');
     throw new Error('Invalid credentials');
   }
 
@@ -29,12 +23,7 @@ export const login = async (email: string, password: string) => {
     user.password
   );
 
-  console.log('Password entered:', password);
-  console.log('Stored hash:', user.password);
-  console.log('Password valid:', isValid);
-
   if (!isValid) {
-    console.log('❌ Password mismatch');
     throw new Error('Invalid credentials');
   }
 
@@ -48,9 +37,6 @@ export const login = async (email: string, password: string) => {
   const name = user.employee
     ? `${user.employee.firstName} ${user.employee.lastName}`
     : user.email;
-
-  console.log('✅ Login successful');
-  console.log('==========================');
 
   return {
     token,

@@ -15,9 +15,35 @@ export const errorResponse = (
   statusCode = 400,
   code?: string
 ) => {
+  let safeMessage = message;
+
+  // In production or for 500 server errors, NEVER expose Prisma/SQL/Internal database errors!
+  if (statusCode >= 500) {
+    console.error('Server Internal Error (Status 500):', message);
+    safeMessage = 'An unexpected server error occurred. Please try again shortly.';
+  } else if (
+    typeof message === 'string' &&
+    (message.includes('prisma') ||
+      message.includes('database') ||
+      message.includes("Can't reach") ||
+      message.includes('invocation') ||
+      message.includes('SELECT ') ||
+      message.includes('INSERT ') ||
+      message.includes('UPDATE ') ||
+      message.includes('DELETE ') ||
+      message.includes('neon.tech') ||
+      message.includes('postgres') ||
+      message.includes('connection') ||
+      message.includes('P100') ||
+      message.includes('P200'))
+  ) {
+    console.error('Database/ORM Error Intercepted & Masked:', message);
+    safeMessage = 'Unable to complete the request. Please try again.';
+  }
+
   return res.status(statusCode).json({
     success: false,
-    error: { message, code },
+    error: { message: safeMessage, code },
   });
 };
 

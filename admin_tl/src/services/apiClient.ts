@@ -67,14 +67,24 @@ async function request(endpoint: string, options: RequestOptions = {}) {
     }
 
     if (!response.ok) {
-      let errorMessage = `HTTP error ${response.status}`;
+      let errorMessage = 'An unexpected error occurred. Please try again.';
       try {
         const body = await response.json();
-        if (body) {
-          if (body.message) {
-            errorMessage = body.message;
-          } else if (body.error && body.error.message) {
-            errorMessage = body.error.message;
+        const raw = body?.error?.message || body?.message;
+        if (raw && typeof raw === 'string') {
+          // In real-world enterprise apps, mask any internal or database-level errors
+          if (
+            response.status >= 500 ||
+            raw.includes('prisma') ||
+            raw.includes('database') ||
+            raw.includes("Can't reach") ||
+            raw.includes('invocation') ||
+            raw.includes('neon.tech') ||
+            raw.includes('postgres')
+          ) {
+            errorMessage = 'Service temporarily unavailable. Please try again in a few moments.';
+          } else {
+            errorMessage = raw;
           }
         }
       } catch (_) {}
