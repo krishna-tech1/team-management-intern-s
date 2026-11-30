@@ -86,31 +86,49 @@ class EmployeeProfileScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(color: const Color(0xFFEBE1D5), borderRadius: BorderRadius.circular(8)),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.verified, size: 14, color: Color(0xFF966314)),
-                          const SizedBox(width: 8),
-                          Text(
-                            employee?.role ?? 'Field Expert',
-                            style: const TextStyle(fontSize: 10, color: Color(0xFF5A4325)),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(color: const Color(0xFFEBE1D5), borderRadius: BorderRadius.circular(8)),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.verified, size: 14, color: Color(0xFF966314)),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                employee?.role ?? 'Field Expert',
+                                style: const TextStyle(fontSize: 10, color: Color(0xFF5A4325)),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(color: const Color(0xFFEBE1D5), borderRadius: BorderRadius.circular(8)),
-                      child: Row(
-                        children: const [
-                          Icon(Icons.info_outline, size: 14, color: Color(0xFF5A4325)),
-                          SizedBox(width: 8),
-                          Text('Read-only\nprofile', style: TextStyle(fontSize: 10, color: Color(0xFF5A4325)), textAlign: TextAlign.center),
-                        ],
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(color: const Color(0xFFEBE1D5), borderRadius: BorderRadius.circular(8)),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Icon(Icons.info_outline, size: 14, color: Color(0xFF5A4325)),
+                            SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Read-only profile',
+                                style: TextStyle(fontSize: 10, color: Color(0xFF5A4325)),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

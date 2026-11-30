@@ -182,7 +182,7 @@ class _PerformanceScoreCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFD194),
                         borderRadius: BorderRadius.circular(8),
@@ -192,9 +192,13 @@ class _PerformanceScoreCard extends StatelessWidget {
                         children: const [
                           Icon(Icons.trending_up, size: 14, color: Color(0xFF966314)),
                           SizedBox(width: 4),
-                          Text(
-                            '+12% vs last\nmonth',
-                            style: TextStyle(fontSize: 11, color: Color(0xFF966314), fontWeight: FontWeight.w600),
+                          Flexible(
+                            child: Text(
+                              '+12% vs last month',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 10, color: Color(0xFF966314), fontWeight: FontWeight.w600),
+                            ),
                           ),
                         ],
                       ),
@@ -260,15 +264,15 @@ class _StatsGrid extends StatelessWidget {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.25,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: 1.05,
           children: stats.map((s) {
             final highlight = s['highlight'] as bool;
             final color = s['color'] as Color;
             final bgColor = s['bgColor'] as Color;
             return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(12),
@@ -279,19 +283,28 @@ class _StatsGrid extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(8)),
                     child: Icon(s['icon'] as IconData, size: 18, color: color),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(s['label'] as String, style: AppTextStyles.labelMedium),
+                      Text(
+                        s['label'] as String,
+                        style: AppTextStyles.labelMedium.copyWith(fontSize: 10),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
                       Text(
                         s['value'] as String,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: highlight ? const Color(0xFF966314) : AppColors.textPrimary,
                         ),

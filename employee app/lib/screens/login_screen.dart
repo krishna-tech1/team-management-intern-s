@@ -160,29 +160,44 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 16),
                           // Remember Me + Forgot Password
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: Checkbox(
-                                  value: _rememberMe,
-                                  onChanged: (v) => setState(() => _rememberMe = v ?? false),
-                                  activeColor: AppColors.accent,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(3),
-                                  ),
+                              Flexible(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: Checkbox(
+                                        value: _rememberMe,
+                                        onChanged: (v) => setState(() => _rememberMe = v ?? false),
+                                        activeColor: AppColors.accent,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(3),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    const Flexible(
+                                      child: Text(
+                                        'Remember Me',
+                                        style: TextStyle(fontSize: 11, color: AppColors.textPrimary),
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              const Text('Remember Me', style: AppTextStyles.bodyLarge),
-                              const Spacer(),
+                              const SizedBox(width: 6),
                               GestureDetector(
                                 onTap: () {},
                                 child: const Text(
                                   'Forgot Password?',
                                   style: TextStyle(
                                     color: AppColors.accent,
-                                    fontSize: 13,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -237,12 +252,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               const Expanded(child: Divider(color: AppColors.divider)),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
                                 child: Text(
                                   'OPERATIONAL ACCESS ONLY',
                                   style: TextStyle(
-                                    fontSize: 9,
-                                    letterSpacing: 1.2,
+                                    fontSize: 8,
+                                    letterSpacing: 0.8,
                                     color: AppColors.textMuted,
                                   ),
                                 ),
