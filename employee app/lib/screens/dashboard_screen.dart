@@ -121,40 +121,49 @@ class _PerformanceScoreCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Expanded(
+              SizedBox(
+                width: 96,
+                height: 96,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color.fromARGB(255, 140, 97, 28), width: 10),
+                    color: const Color(0xFFFAF6F0),
+                    border: Border.all(
+                      color: const Color(0xFF966314),
+                      width: 5,
+                    ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '$score',
-                        style: const TextStyle(
-                          fontSize: 36,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF966314),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '$score',
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF966314),
+                            height: 1.1,
+                          ),
                         ),
-                      ),
-                      const Text(
-                        'SCORE',
-                        style: TextStyle(
-                          fontSize: 10,
-                          letterSpacing: 1,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textMuted,
+                        const SizedBox(height: 2),
+                        const Text(
+                          'SCORE',
+                          style: TextStyle(
+                            fontSize: 9,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textMuted,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 20),
               Expanded(
-                flex: 2,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

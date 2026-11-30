@@ -112,8 +112,7 @@ class IncentivesOverviewScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                         Row(
                           children: [
-                            const Text('Silver Tier', style: AppTextStyles.bodyMedium),
-                            const Spacer(),
+                            const Expanded(child: Text('Silver Tier', style: AppTextStyles.bodyMedium)),
                             const Text('850 / 1000 pts', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.accent)),
                           ],
                         ),
@@ -146,7 +145,7 @@ class IncentivesOverviewScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 1.3,
+                    childAspectRatio: 1.1,
                     children: [
                       _BreakdownCard(
                         icon: Icons.check_circle_outline,
@@ -176,8 +175,9 @@ class IncentivesOverviewScreen extends StatelessWidget {
                   // Payment History
                   Row(
                     children: [
-                      const Text('Payment History', style: AppTextStyles.headlineLarge),
-                      const Spacer(),
+                      const Expanded(
+                        child: Text('Payment History', style: AppTextStyles.headlineLarge, overflow: TextOverflow.ellipsis),
+                      ),
                       GestureDetector(
                         onTap: () {},
                         child: const Text('View All', style: TextStyle(fontSize: 13, color: AppColors.accent, fontWeight: FontWeight.w500)),
@@ -229,7 +229,7 @@ class _BreakdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -237,6 +237,7 @@ class _BreakdownCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
@@ -262,10 +263,19 @@ class _BreakdownCard extends StatelessWidget {
               ],
             ],
           ),
-          const Spacer(),
-          Text(label, style: AppTextStyles.labelMedium),
-          const SizedBox(height: 4),
-          Text(amount, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: AppTextStyles.labelMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(amount, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            ],
+          ),
         ],
       ),
     );
@@ -276,7 +286,7 @@ class _ClaimIncentiveCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.accent,
         borderRadius: BorderRadius.circular(12),
@@ -284,12 +294,12 @@ class _ClaimIncentiveCard extends StatelessWidget {
       child: const Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.add_circle_outline, size: 28, color: Colors.white),
-          SizedBox(height: 8),
+          Icon(Icons.add_circle_outline, size: 26, color: Colors.white),
+          SizedBox(height: 6),
           Text(
             'Claim Special\nIncentive',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+            style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ],
       ),
