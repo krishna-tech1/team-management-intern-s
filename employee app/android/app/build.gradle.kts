@@ -8,7 +8,6 @@ plugins {
 android {
     namespace = "com.example.flutterappln1"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -17,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.flutterappln1"
-        minSdk = flutter.minSdkVersion
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

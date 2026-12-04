@@ -71,13 +71,12 @@ class _DocumentCenterScreenState extends State<DocumentCenterScreen> {
 
   Future<void> _pickFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'],
       );
-      if (result != null && result.files.single.path != null) {
-        final path = result.files.single.path!;
-        final file = File(path);
+      if (picked != null && picked.path != null) {
+        final file = File(picked.path!);
         final size = file.lengthSync();
         if (size > 25 * 1024 * 1024) {
           if (mounted) {
@@ -89,7 +88,7 @@ class _DocumentCenterScreenState extends State<DocumentCenterScreen> {
         }
         setState(() {
           _selectedFile = file;
-          _selectedFileName = result.files.single.name;
+          _selectedFileName = picked.name;
           _selectedFileSize = size;
         });
       }

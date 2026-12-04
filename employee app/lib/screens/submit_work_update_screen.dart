@@ -48,14 +48,13 @@ class _SubmitWorkUpdateScreenState extends State<SubmitWorkUpdateScreen> {
 
   Future<void> _pickPhotos() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final pickedFiles = await FilePicker.pickFiles(
         type: FileType.image,
-        allowMultiple: true,
       );
-      if (result != null) {
-        final newPhotos = result.paths
-            .where((path) => path != null)
-            .map((path) => File(path!))
+      if (pickedFiles.isNotEmpty) {
+        final newPhotos = pickedFiles
+            .where((f) => f.path != null)
+            .map((f) => File(f.path!))
             .toList();
         setState(() {
           _photos.addAll(newPhotos);
@@ -72,15 +71,14 @@ class _SubmitWorkUpdateScreenState extends State<SubmitWorkUpdateScreen> {
 
   Future<void> _pickDocuments() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final pickedFiles = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx'],
-        allowMultiple: true,
       );
-      if (result != null) {
-        final newDocs = result.paths
-            .where((path) => path != null)
-            .map((path) => File(path!))
+      if (pickedFiles.isNotEmpty) {
+        final newDocs = pickedFiles
+            .where((f) => f.path != null)
+            .map((f) => File(f.path!))
             .toList();
         setState(() {
           _documents.addAll(newDocs);
