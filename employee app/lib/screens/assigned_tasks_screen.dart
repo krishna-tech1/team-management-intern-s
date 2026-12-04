@@ -103,56 +103,64 @@ class _AssignedTasksScreenState extends State<AssignedTasksScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search, color: AppColors.textPrimary),
-            onPressed: () {},
+            icon: const Icon(Icons.refresh, color: AppColors.textPrimary),
+            onPressed: () {
+              final auth = context.read<AuthProvider>();
+              context.read<TaskProvider>().initializeTasks(auth.currentUser?.uid ?? '');
+            },
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Search Bar
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: 'Search Task ID or Client...',
-                      prefixIcon: const Icon(Icons.search, color: AppColors.textMuted, size: 20),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                      fillColor: AppColors.surface,
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.divider),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.divider),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.accent),
+      body: RefreshIndicator(
+        onRefresh: () {
+          final auth = context.read<AuthProvider>();
+          return context.read<TaskProvider>().initializeTasks(auth.currentUser?.uid ?? '');
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Search Bar
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: 'Search Task ID or Client...',
+                        prefixIcon: const Icon(Icons.search, color: AppColors.textMuted, size: 20),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear, size: 18, color: AppColors.textMuted),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() {});
+                                },
+                              )
+                            : null,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                        fillColor: AppColors.surface,
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: AppColors.divider),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: AppColors.divider),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: AppColors.accent),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.divider),
-                  ),
-                  child: const Icon(Icons.tune, color: AppColors.textSecondary),
-                ),
-              ],
-            ),
+                ],
+              ),
             const SizedBox(height: 20),
             // Header
             Row(
@@ -183,7 +191,13 @@ class _AssignedTasksScreenState extends State<AssignedTasksScreen> {
             // Task Cards
             Consumer<TaskProvider>(
               builder: (context, taskProvider, _) {
-                final tasks = taskProvider.tasks.where((t) => t.status != 'Completed').toList();
+                final query = _searchController.text.trim().toLowerCase();
+                final tasks = taskProvider.tasks.where((t) {
+                  if (query.isEmpty) return true;
+                  return t.id.toLowerCase().contains(query) ||
+                      t.title.toLowerCase().contains(query) ||
+                      t.client.toLowerCase().contains(query);
+                }).toList();
                 
                 if (tasks.isEmpty) {
                   return Center(
@@ -346,6 +360,7 @@ class _AssignedTasksScreenState extends State<AssignedTasksScreen> {
             const SizedBox(height: 80),
           ],
         ),
+      ),
       ),
       bottomNavigationBar: const FieldCoreBottomNav(currentIndex: 1),
     );

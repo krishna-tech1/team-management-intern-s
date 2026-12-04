@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
 import '../utils/app_theme.dart';
 import '../providers/task_provider.dart';
+import '../providers/employee_provider.dart';
 
 class SubmitWorkUpdateScreen extends StatefulWidget {
   const SubmitWorkUpdateScreen({super.key});
@@ -137,6 +138,8 @@ class _SubmitWorkUpdateScreenState extends State<SubmitWorkUpdateScreen> {
 
     if (success) {
       if (mounted) {
+        await Provider.of<EmployeeProvider>(context, listen: false).loadEmployeeProfile(task.employeeId);
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Work update submitted successfully!'), backgroundColor: AppColors.primary),
         );
@@ -219,11 +222,14 @@ class _SubmitWorkUpdateScreenState extends State<SubmitWorkUpdateScreen> {
                       children: [
                         Row(
                           children: [
-                            const Text(
-                              'PROGRESS PERCENTAGE',
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: Color(0xFF8A775E)),
+                            const Expanded(
+                              child: Text(
+                                'PROGRESS PERCENTAGE',
+                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: Color(0xFF8A775E)),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
@@ -431,7 +437,13 @@ class _SubmitWorkUpdateScreenState extends State<SubmitWorkUpdateScreen> {
             children: [
               Icon(icon, size: 20, color: const Color(0xFF966314)),
               const SizedBox(width: 8),
-              Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),

@@ -59,12 +59,12 @@ class TaskModel {
       priority = 'LOW';
     }
 
-    String location = json['location']?.toString() ?? '';
+    String location = json['location']?.toString() ?? json['siteLocation']?.toString() ?? '';
     if (location.isEmpty && json['client'] is Map) {
-      location = json['client']['address']?.toString() ?? 'Mumbai, MH';
+      location = json['client']['address']?.toString() ?? '';
     }
     if (location.isEmpty) {
-      location = 'Mumbai, MH';
+      location = 'Assigned Client Site';
     }
 
     return TaskModel(

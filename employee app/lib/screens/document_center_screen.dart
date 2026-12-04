@@ -258,6 +258,7 @@ class _DocumentCenterScreenState extends State<DocumentCenterScreen> {
                   const SizedBox(height: 6),
                   DropdownButtonFormField<int>(
                     value: _selectedTaskId,
+                    isExpanded: true,
                     items: [
                       const DropdownMenuItem<int>(
                         value: null,
@@ -348,8 +349,10 @@ class _DocumentCenterScreenState extends State<DocumentCenterScreen> {
             // History Header
             Row(
               children: [
-                const Text('Upload History', style: AppTextStyles.headlineMedium),
-                const Spacer(),
+                const Expanded(
+                  child: Text('Upload History', style: AppTextStyles.headlineMedium, overflow: TextOverflow.ellipsis),
+                ),
+                const SizedBox(width: 8),
                 Text(
                   '${_history.length} Uploads',
                   style: const TextStyle(fontSize: 12, color: AppColors.accent, fontWeight: FontWeight.w500),

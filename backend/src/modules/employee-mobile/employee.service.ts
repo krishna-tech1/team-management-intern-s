@@ -32,10 +32,20 @@ async function getEmployeeByUserId(userId: number) {
   return employee;
 }
 
+/** Filter condition matching tasks assigned directly OR via TaskAssignment */
+function assignedToEmployee(employeeId: number) {
+  return {
+    OR: [
+      { assignedEmployeeId: employeeId },
+      { assignments: { some: { employeeId } } },
+    ],
+  };
+}
+
 /** Calculate performance score based on on-time completion of assigned tasks. */
 async function calculatePerformanceScore(employeeId: number): Promise<number> {
   const assignedTasks = await prisma.task.findMany({
-    where: { assignedEmployeeId: employeeId, isDeleted: false },
+    where: { ...assignedToEmployee(employeeId), isDeleted: false },
     include: {
       statusHistory: {
         where: { toStatus: 'COMPLETED' },
@@ -83,18 +93,18 @@ export const getEmployeeDashboard = async (userId: number) => {
   // Task counts
   const [assignedCount, completedCount, pendingCount] = await Promise.all([
     prisma.task.count({
-      where: { assignedEmployeeId: employee.id, isDeleted: false },
+      where: { ...assignedToEmployee(employee.id), isDeleted: false },
     }),
     prisma.task.count({
       where: {
-        assignedEmployeeId: employee.id,
+        ...assignedToEmployee(employee.id),
         status: 'COMPLETED',
         isDeleted: false,
       },
     }),
     prisma.task.count({
       where: {
-        assignedEmployeeId: employee.id,
+        ...assignedToEmployee(employee.id),
         status: { in: ['PENDING', 'IN_PROGRESS', 'ON_HOLD'] },
         isDeleted: false,
       },
@@ -122,7 +132,7 @@ export const getEmployeeDashboard = async (userId: number) => {
   // Today's tasks
   const todayTasks = await prisma.task.findMany({
     where: {
-      assignedEmployeeId: employee.id,
+      ...assignedToEmployee(employee.id),
       isDeleted: false,
       status: { in: ['PENDING', 'IN_PROGRESS'] },
       dueDate: { gte: todayStart(), lte: todayEnd() },
@@ -186,31 +196,57 @@ export const getEmployeeTasks = async (
   const skip = (page - 1) * limit;
 
   const where: any = {
-    assignedEmployeeId: employee.id,
-    isDeleted: false,
+    AND: [
+      assignedToEmployee(employee.id),
+      { isDeleted: false },
+    ],
   };
 
-  if (status) where.status = status as TaskStatus;
-  if (priority) where.priority = priority;
+  if (status) where.AND.push({ status: status as TaskStatus });
+  if (priority) where.AND.push({ priority });
   if (search) {
-    where.OR = [
-      { title: { contains: search, mode: 'insensitive' } },
-      { description: { contains: search, mode: 'insensitive' } },
-    ];
+    where.AND.push({
+      OR: [
+        { title: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ],
+    });
   }
 
-  const [tasks, total] = await Promise.all([
+  const [rawTasks, total] = await Promise.all([
     prisma.task.findMany({
       where,
       skip,
       take: limit,
       include: {
-        client: { select: { id: true, companyName: true } },
+        client: { select: { id: true, companyName: true, address: true } },
+        workUpdates: {
+          select: { progress: true, remarks: true },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
       },
       orderBy: [{ priority: 'desc' }, { dueDate: 'asc' }],
     }),
     prisma.task.count({ where }),
   ]);
+
+  const tasks = rawTasks.map((t) => {
+    const latestUpdate = t.workUpdates?.[0];
+    const progress =
+      t.status === 'COMPLETED'
+        ? 1.0
+        : latestUpdate?.progress != null
+        ? latestUpdate.progress / 100.0
+        : 0.0;
+    return {
+      ...t,
+      assignedEmployeeId: t.assignedEmployeeId ?? employee.id,
+      location: t.siteLocation || t.client?.address || '',
+      progress,
+      notes: latestUpdate?.remarks ?? null,
+    };
+  });
 
   return { tasks, total, page, limit };
 };
@@ -221,7 +257,7 @@ export const getEmployeeTaskById = async (userId: number, taskId: number) => {
   const task = await prisma.task.findFirst({
     where: {
       id: taskId,
-      assignedEmployeeId: employee.id,
+      ...assignedToEmployee(employee.id),
       isDeleted: false,
     },
     include: {
@@ -243,7 +279,19 @@ export const getEmployeeTaskById = async (userId: number, taskId: number) => {
   });
 
   if (!task) throw new Error('Task not found or access denied');
-  return task;
+  const latestUpdate = task.workUpdates?.[0];
+  return {
+    ...task,
+    assignedEmployeeId: task.assignedEmployeeId ?? employee.id,
+    location: task.siteLocation || task.client?.address || '',
+    progress:
+      task.status === 'COMPLETED'
+        ? 1.0
+        : latestUpdate?.progress != null
+        ? latestUpdate.progress / 100.0
+        : 0.0,
+    notes: latestUpdate?.remarks ?? null,
+  };
 };
 
 // ─── TASK STATUS UPDATE ──────────────────────────────────────────────────────
@@ -271,7 +319,7 @@ export const updateEmployeeTaskStatus = async (
   const task = await prisma.task.findFirst({
     where: {
       id: taskId,
-      assignedEmployeeId: employee.id,
+      ...assignedToEmployee(employee.id),
       isDeleted: false,
     },
   });
@@ -283,6 +331,14 @@ export const updateEmployeeTaskStatus = async (
     prisma.task.update({
       where: { id: taskId },
       data: { status: newStatus as TaskStatus },
+      include: {
+        client: { select: { id: true, companyName: true, address: true } },
+        workUpdates: {
+          select: { progress: true, remarks: true },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
+      },
     }),
     prisma.taskStatusHistory.create({
       data: {
@@ -297,7 +353,19 @@ export const updateEmployeeTaskStatus = async (
   // Log to AuditLog
   await createAuditLog('Task status updated', `employee:${employee.id}`, 'Task', taskId);
 
-  return updatedTask;
+  const latestUpdate = updatedTask.workUpdates?.[0];
+  return {
+    ...updatedTask,
+    assignedEmployeeId: updatedTask.assignedEmployeeId ?? employee.id,
+    location: updatedTask.siteLocation || updatedTask.client?.address || '',
+    progress:
+      updatedTask.status === 'COMPLETED'
+        ? 1.0
+        : latestUpdate?.progress != null
+        ? latestUpdate.progress / 100.0
+        : 0.0,
+    notes: latestUpdate?.remarks ?? null,
+  };
 };
 
 // ─── WORK UPDATE ─────────────────────────────────────────────────────────────
@@ -321,7 +389,7 @@ export const createWorkUpdate = async (
   const task = await prisma.task.findFirst({
     where: {
       id: taskId,
-      assignedEmployeeId: employee.id,
+      ...assignedToEmployee(employee.id),
       isDeleted: false,
     },
   });
@@ -421,7 +489,7 @@ export const getTaskHistory = async (userId: number, taskId: number) => {
   const task = await prisma.task.findFirst({
     where: {
       id: taskId,
-      assignedEmployeeId: employee.id,
+      ...assignedToEmployee(employee.id),
       isDeleted: false,
     },
   });
@@ -455,13 +523,13 @@ export const getEmployeePerformance = async (userId: number) => {
   const [totalCompleted, totalAssigned] = await Promise.all([
     prisma.task.count({
       where: {
-        assignedEmployeeId: employee.id,
+        ...assignedToEmployee(employee.id),
         status: 'COMPLETED',
         isDeleted: false,
       },
     }),
     prisma.task.count({
-      where: { assignedEmployeeId: employee.id, isDeleted: false },
+      where: { ...assignedToEmployee(employee.id), isDeleted: false },
     }),
   ]);
 
@@ -476,7 +544,7 @@ export const getEmployeePerformance = async (userId: number) => {
   // Average completion time (hours)
   const completedTasksWithDates = await prisma.task.findMany({
     where: {
-      assignedEmployeeId: employee.id,
+      ...assignedToEmployee(employee.id),
       status: 'COMPLETED',
       startDate: { not: null },
       updatedAt: { not: undefined },
@@ -524,7 +592,7 @@ export const getEmployeePerformance = async (userId: number) => {
   // Pending tasks
   const pendingTasks = await prisma.task.count({
     where: {
-      assignedEmployeeId: employee.id,
+      ...assignedToEmployee(employee.id),
       status: { not: 'COMPLETED' },
       isDeleted: false,
     },
@@ -550,6 +618,12 @@ export const getEmployeePerformance = async (userId: number) => {
   if (attendancePercentage >= 90) achievements.push('Attendance Star');
   if (score >= 90) achievements.push('Top Performer');
 
+  const incentiveHistory = await prisma.incentive.findMany({
+    where: { employeeId: employee.id },
+    orderBy: { createdAt: 'desc' },
+    take: 10,
+  });
+
   return {
     score,
     weeklyProductivity,
@@ -561,6 +635,7 @@ export const getEmployeePerformance = async (userId: number) => {
     productivityPercentage,
     currentRating,
     achievements,
+    incentiveHistory,
   };
 };
 
@@ -574,7 +649,7 @@ async function buildDailyProductivity(employeeId: number, days: number) {
 
     const count = await prisma.task.count({
       where: {
-        assignedEmployeeId: employeeId,
+        ...assignedToEmployee(employeeId),
         status: 'COMPLETED',
         updatedAt: { gte: start, lte: end },
         isDeleted: false,
@@ -600,7 +675,7 @@ async function buildMonthlyProductivity(employeeId: number, months: number) {
 
     const count = await prisma.task.count({
       where: {
-        assignedEmployeeId: employeeId,
+        ...assignedToEmployee(employeeId),
         status: 'COMPLETED',
         updatedAt: { gte: start, lte: end },
         isDeleted: false,
@@ -621,8 +696,8 @@ export const getEmployeeProgress = async (userId: number) => {
   const employee = await getEmployeeByUserId(userId);
 
   const [taskCount, completedTaskCount, workUpdateCount, documentCount, incentiveCount] = await Promise.all([
-    prisma.task.count({ where: { assignedEmployeeId: employee.id, isDeleted: false } }),
-    prisma.task.count({ where: { assignedEmployeeId: employee.id, status: 'COMPLETED', isDeleted: false } }),
+    prisma.task.count({ where: { ...assignedToEmployee(employee.id), isDeleted: false } }),
+    prisma.task.count({ where: { ...assignedToEmployee(employee.id), status: 'COMPLETED', isDeleted: false } }),
     prisma.taskWorkUpdate.count({ where: { employeeId: employee.id } }),
     prisma.document.count({ where: { employeeId: employee.id } }),
     prisma.incentive.count({ where: { employeeId: employee.id } }),
@@ -1143,13 +1218,31 @@ export const progressUpload = async (
     const task = await prisma.task.findFirst({
       where: {
         id: data.taskId,
-        assignedEmployeeId: employee.id,
+        ...assignedToEmployee(employee.id),
         isDeleted: false,
       },
     });
     if (!task) {
       throw new Error('Task not found or access denied');
     }
+  }
+
+  const existingDoc = await prisma.document.findFirst({
+    where: {
+      employeeId: employee.id,
+      fileUrl: data.fileUrl,
+    },
+  });
+
+  if (existingDoc) {
+    return prisma.document.update({
+      where: { id: existingDoc.id },
+      data: {
+        taskId: data.taskId ?? existingDoc.taskId,
+        fileName: data.fileName || existingDoc.fileName,
+        fileSize: data.fileSize ?? existingDoc.fileSize,
+      },
+    });
   }
 
   const record = await prisma.document.create({
@@ -1159,7 +1252,8 @@ export const progressUpload = async (
       fileUrl: data.fileUrl,
       documentType: 'OTHER',
       employeeId: employee.id,
-
+      uploadedById: employee.id,
+      taskId: data.taskId ?? null,
       fileSize: data.fileSize || null,
       uploadedBy: `${employee.firstName} ${employee.lastName}`,
       createdAt: data.uploadedAt,

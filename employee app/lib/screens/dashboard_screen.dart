@@ -1,16 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-//import 'dart:math' as math;
 import '../utils/app_theme.dart';
 import '../utils/app_constants.dart';
 import '../widgets/fieldcore_bottom_nav.dart';
+import '../providers/auth_provider.dart';
 import '../providers/employee_provider.dart';
 import '../providers/task_provider.dart';
 import '../providers/attendance_provider.dart';
+import '../providers/incentive_provider.dart';
 import 'performance_dashboard_screen.dart';
+import 'assigned_tasks_screen.dart';
+import 'document_center_screen.dart';
+import 'incentives_overview_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
+
+  Future<void> _refreshAll(BuildContext context) async {
+    final uid = context.read<AuthProvider>().currentUser?.uid ?? '';
+    await Future.wait([
+      context.read<EmployeeProvider>().loadEmployeeProfile(uid),
+      context.read<TaskProvider>().initializeTasks(uid),
+      context.read<AttendanceProvider>().initializeAttendance(uid),
+      context.read<IncentiveProvider>().loadIncentives(),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,28 +51,116 @@ class DashboardScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.search, color: AppColors.textPrimary),
-            onPressed: () {},
+            onPressed: () {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => const AssignedTasksScreen()),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh, color: AppColors.textPrimary),
+            onPressed: () => _refreshAll(context),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Greeting Card
-            _GreetingCard(),
-            const SizedBox(height: 16),
-            // Performance Score Card
-            _PerformanceScoreCard(),
-            const SizedBox(height: 16),
-            // Stats Grid
-            _StatsGrid(),
-            const SizedBox(height: 80),
-          ],
+      body: RefreshIndicator(
+        onRefresh: () => _refreshAll(context),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Greeting Card
+              _GreetingCard(),
+              const SizedBox(height: 16),
+              // Performance Score Card
+              _PerformanceScoreCard(),
+              const SizedBox(height: 16),
+              // Stats Grid
+              _StatsGrid(),
+              const SizedBox(height: 16),
+              // Quick Actions
+              const Text('Quick Actions', style: AppTextStyles.headlineMedium),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickActionTile(
+                      icon: Icons.upload_file_outlined,
+                      label: 'Documents',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const DocumentCenterScreen()),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _QuickActionTile(
+                      icon: Icons.account_balance_wallet_outlined,
+                      label: 'Incentives',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const IncentivesOverviewScreen()),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 80),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: const FieldCoreBottomNav(currentIndex: 0),
+    );
+  }
+}
+
+class _QuickActionTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _QuickActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.divider, width: 0.8),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: AppColors.accentLight,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, size: 18, color: AppColors.accent),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTextStyles.titleLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -70,7 +172,7 @@ class _GreetingCard extends StatelessWidget {
       builder: (context, employeeProvider, taskProvider, _) {
         final employee = employeeProvider.employee;
         final taskCount = taskProvider.tasks.length;
-        
+
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.all(20),
@@ -93,7 +195,7 @@ class _GreetingCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'You have $taskCount assigned tasks today.',
+                'You have $taskCount assigned tasks.',
                 style: AppTextStyles.bodyMedium,
               ),
             ],
@@ -107,11 +209,13 @@ class _GreetingCard extends StatelessWidget {
 class _PerformanceScoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Consumer<EmployeeProvider>(
-      builder: (context, employeeProvider, _) {
+    return Consumer2<EmployeeProvider, TaskProvider>(
+      builder: (context, employeeProvider, taskProvider, _) {
         final employee = employeeProvider.employee;
         final score = employee?.performanceScore ?? 0;
-        
+        final totalTasks = taskProvider.tasks.length;
+        final completedTasks = taskProvider.tasks.where((t) => t.status == 'Completed').length;
+
         return Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -189,15 +293,15 @@ class _PerformanceScoreCard extends StatelessWidget {
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Icon(Icons.trending_up, size: 14, color: Color(0xFF966314)),
-                          SizedBox(width: 4),
+                        children: [
+                          const Icon(Icons.trending_up, size: 14, color: Color(0xFF966314)),
+                          const SizedBox(width: 4),
                           Flexible(
                             child: Text(
-                              '+12% vs last month',
+                              '$completedTasks of $totalTasks completed',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 10, color: Color(0xFF966314), fontWeight: FontWeight.w600),
+                              style: const TextStyle(fontSize: 10, color: Color(0xFF966314), fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -214,23 +318,22 @@ class _PerformanceScoreCard extends StatelessWidget {
   }
 }
 
-
-
 class _StatsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer3<TaskProvider, AttendanceProvider, EmployeeProvider>(
       builder: (context, taskProvider, attendanceProvider, employeeProvider, _) {
         final allTasks = taskProvider.tasks;
-        final completedTasks = allTasks.where((t) => t.status == 'Completed').length;
-        final pendingTasks = allTasks.where((t) => t.status != 'Completed').length;
+        final assignedCount = allTasks.length;
+        final completedCount = allTasks.where((t) => t.status == 'Completed').length;
+        final pendingCount = allTasks.where((t) => t.status != 'Completed').length;
         final isClockedIn = attendanceProvider.isClockedIn;
 
         final stats = [
           {
-            'icon': Icons.assignment,
+            'icon': Icons.assignment_outlined,
             'label': 'ASSIGNED TASKS',
-            'value': '${allTasks.length}',
+            'value': '$assignedCount',
             'color': const Color(0xFF966314),
             'bgColor': const Color(0xFFEBE1D5),
             'highlight': false
@@ -238,7 +341,7 @@ class _StatsGrid extends StatelessWidget {
           {
             'icon': Icons.check_circle_outline,
             'label': 'COMPLETED',
-            'value': '$completedTasks',
+            'value': '$completedCount',
             'color': const Color(0xFF966314),
             'bgColor': const Color(0xFFFFD194),
             'highlight': false
@@ -246,7 +349,7 @@ class _StatsGrid extends StatelessWidget {
           {
             'icon': Icons.pending_actions,
             'label': 'PENDING TASKS',
-            'value': '$pendingTasks',
+            'value': '$pendingCount',
             'color': const Color(0xFFD32F2F),
             'bgColor': const Color(0xFFFFEBEE),
             'highlight': false
@@ -320,5 +423,3 @@ class _StatsGrid extends StatelessWidget {
     );
   }
 }
-
-

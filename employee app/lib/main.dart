@@ -24,6 +24,8 @@ class TraxaApp extends StatefulWidget {
 }
 
 class _TraxaAppState extends State<TraxaApp> {
+  String? _initializedUid;
+
   @override
   void initState() {
     super.initState();
@@ -39,7 +41,7 @@ class _TraxaAppState extends State<TraxaApp> {
         Permission.phone,
         Permission.storage,
       ].request();
-      
+
       // Request photos access as fallback for Android 13+
       if (statuses[Permission.storage]?.isDenied ?? false) {
         await Permission.photos.request();
@@ -48,31 +50,39 @@ class _TraxaAppState extends State<TraxaApp> {
       debugPrint('Error requesting startup permissions: $e');
     }
   }
+
+  void _initializeUserProviders(BuildContext context, String uid) {
+    if (_initializedUid == uid) return;
+    _initializedUid = uid;
+    Future.microtask(() {
+      if (!context.mounted) return;
+      context.read<EmployeeProvider>().loadEmployeeProfile(uid);
+      context.read<AttendanceProvider>().initializeAttendance(uid);
+      context.read<TaskProvider>().initializeTasks(uid);
+      context.read<NotificationProvider>().initializeNotifications(uid);
+      context.read<IncentiveProvider>().loadIncentives();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // Auth Provider - Initialize and handle auth state
         ChangeNotifierProvider<AuthProvider>(
           create: (_) => AuthProvider()..initializeAuth(),
         ),
-        // Employee Provider
         ChangeNotifierProvider<EmployeeProvider>(
           create: (_) => EmployeeProvider(),
         ),
-        // Attendance Provider
         ChangeNotifierProvider<AttendanceProvider>(
           create: (_) => AttendanceProvider(),
         ),
-        // Task Provider
         ChangeNotifierProvider<TaskProvider>(
           create: (_) => TaskProvider(),
         ),
-        // Notification Provider
         ChangeNotifierProvider<NotificationProvider>(
           create: (_) => NotificationProvider(),
         ),
-        // Incentive Provider
         ChangeNotifierProvider<IncentiveProvider>(
           create: (_) => IncentiveProvider(),
         ),
@@ -83,29 +93,11 @@ class _TraxaAppState extends State<TraxaApp> {
         theme: AppTheme.lightTheme,
         home: Consumer<AuthProvider>(
           builder: (context, authProvider, _) {
-            // If authenticated, show dashboard, otherwise show login
-            if (authProvider.isAuthenticated) {
-              // Initialize employee data when authenticated
-              if (authProvider.currentUser != null) {
-                Future.microtask(() {
-                  if (!context.mounted) return;
-                  final employeeProvider = context.read<EmployeeProvider>();
-                  final attendanceProvider = context.read<AttendanceProvider>();
-                  final taskProvider = context.read<TaskProvider>();
-                  final notificationProvider = context.read<NotificationProvider>();
-                  final incentiveProvider = context.read<IncentiveProvider>();
-                  
-                  final uid = authProvider.currentUser!.uid;
-                  
-                  employeeProvider.loadEmployeeProfile(uid);
-                  attendanceProvider.initializeAttendance(uid);
-                  taskProvider.initializeTasks(uid);
-                  notificationProvider.initializeNotifications(uid);
-                  incentiveProvider.loadIncentives();
-                });
-              }
+            if (authProvider.isAuthenticated && authProvider.currentUser != null) {
+              _initializeUserProviders(context, authProvider.currentUser!.uid);
               return const DashboardScreen();
             } else {
+              _initializedUid = null;
               return const LoginScreen();
             }
           },

@@ -21,6 +21,16 @@ class AttendanceProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isClockedIn => _isClockedIn;
 
+  bool _isTodayRecord(AttendanceModel record) {
+    final now = DateTime.now();
+    final ref = record.checkInTime ?? DateTime.tryParse(record.date)?.toLocal();
+    if (ref == null) {
+      final todayStr = now.toIso8601String().split('T').first;
+      return record.date.startsWith(todayStr);
+    }
+    return ref.year == now.year && ref.month == now.month && ref.day == now.day;
+  }
+
   /// Initializes the provider with logs from the service.
   Future<void> initializeAttendance(String employeeId) async {
     _isLoading = true;
@@ -29,19 +39,16 @@ class AttendanceProvider extends ChangeNotifier {
 
     try {
       _attendanceHistory = await _attendanceService.getAttendanceHistory();
-      
-      final todayStr = DateTime.now().toIso8601String().split('T').first;
-      _todayAttendance = _attendanceHistory.firstWhere(
-        (record) => record.date == todayStr && record.checkOutTime == null,
-        orElse: () => _attendanceHistory.isNotEmpty ? _attendanceHistory.first : AttendanceModel(
-          id: '',
-          employeeId: employeeId,
-          date: todayStr,
-          status: 'ABSENT',
-          duration: '',
-        ),
-      );
-      _isClockedIn = _todayAttendance != null && _todayAttendance!.id.isNotEmpty && _todayAttendance!.checkOutTime == null;
+
+      final todayMatches = _attendanceHistory.where(_isTodayRecord).toList();
+      if (todayMatches.isNotEmpty) {
+        _todayAttendance = todayMatches.first;
+      } else {
+        _todayAttendance = null;
+      }
+      _isClockedIn = _todayAttendance != null &&
+          _todayAttendance!.checkInTime != null &&
+          _todayAttendance!.checkOutTime == null;
     } catch (e) {
       _error = e.toString().replaceAll('HttpException: ', '');
       _attendanceHistory = [];
@@ -61,6 +68,7 @@ class AttendanceProvider extends ChangeNotifier {
 
     try {
       final savedRecord = await _attendanceService.clockIn(record);
+      _attendanceHistory.removeWhere(_isTodayRecord);
       _attendanceHistory.insert(0, savedRecord);
       _todayAttendance = savedRecord;
       _isClockedIn = true;
@@ -87,7 +95,7 @@ class AttendanceProvider extends ChangeNotifier {
       if (index != -1) {
         _attendanceHistory[index] = updatedRecord;
       }
-      if (_todayAttendance?.id == attendanceId) {
+      if (_todayAttendance?.id == attendanceId || _isTodayRecord(updatedRecord)) {
         _todayAttendance = updatedRecord;
       }
       _isClockedIn = false;
@@ -102,32 +110,9 @@ class AttendanceProvider extends ChangeNotifier {
     }
   }
 
-  /// Fetches today's attendance record.
+  /// Reloads today's attendance record from backend DB.
   Future<void> loadTodayAttendance(String employeeId, String dateString) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      // Reload logs to get the latest status
-      _attendanceHistory = await _attendanceService.getAttendanceHistory();
-      _todayAttendance = _attendanceHistory.firstWhere(
-        (record) => record.date == dateString,
-        orElse: () => _attendanceHistory.isNotEmpty ? _attendanceHistory.first : AttendanceModel(
-          id: '',
-          employeeId: employeeId,
-          date: dateString,
-          status: 'ABSENT',
-          duration: '',
-        ),
-      );
-      _isClockedIn = _todayAttendance != null && _todayAttendance!.id.isNotEmpty && _todayAttendance!.checkOutTime == null;
-    } catch (e) {
-      _error = e.toString().replaceAll('HttpException: ', '');
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+    await initializeAttendance(employeeId);
   }
 
   /// Clears the error message.

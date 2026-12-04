@@ -259,15 +259,20 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
                         const Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'LOCATION VERIFICATION',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.5,
+                            Expanded(
+                              child: Text(
+                                'LOCATION VERIFICATION',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.5,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
                               ),
                             ),
+                            SizedBox(width: 8),
                             Icon(Icons.gps_fixed, color: Colors.white70, size: 16),
                           ],
                         ),
@@ -363,8 +368,10 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
                             children: [
                               Row(
                                 children: [
-                                  const Text('Location Verified', style: AppTextStyles.headlineLarge),
-                                  const Spacer(),
+                                  const Expanded(
+                                    child: Text('Location Verified', style: AppTextStyles.headlineLarge, overflow: TextOverflow.ellipsis),
+                                  ),
+                                  const SizedBox(width: 8),
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                     decoration: BoxDecoration(
@@ -372,6 +379,7 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Icon(Icons.location_on, size: 12, color: Colors.white),
                                         SizedBox(width: 4),
@@ -493,8 +501,11 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
                                           );
                                         }
                                       },
-                                icon: const Icon(Icons.login, color: Colors.white),
-                                label: const Text('Check-In', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+                                icon: const Icon(Icons.login, color: Colors.white, size: 18),
+                                label: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Check-In', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+                                ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primary,
                                   padding: const EdgeInsets.symmetric(vertical: 18),
@@ -553,9 +564,16 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
 
                                         final todayAttId = attProvider.todayAttendance?.id ?? '';
                                         if (todayAttId.isEmpty) return;
-                                        
+
+                                        final checkInTime = attProvider.todayAttendance?.checkInTime;
+                                        String durationText = '0h 0m';
+                                        if (checkInTime != null) {
+                                          final diff = DateTime.now().difference(checkInTime.toLocal());
+                                          durationText = '${diff.inHours}h ${diff.inMinutes.remainder(60)}m';
+                                        }
+
                                         final success = await attProvider.clockOut(todayAttId, {
-                                          'duration': '8h 43m',
+                                          'duration': durationText,
                                           'checkOutLatitude': _currentPosition!.latitude,
                                           'checkOutLongitude': _currentPosition!.longitude,
                                           'checkOutAddress': 'Latitude: ${_currentPosition!.latitude}, Longitude: ${_currentPosition!.longitude}',
@@ -571,8 +589,11 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
                                         }
                                       }
                                     : null,
-                                icon: const Icon(Icons.logout, color: AppColors.primary),
-                                label: const Text('Check-Out', style: TextStyle(color: AppColors.primary, fontSize: 16, fontWeight: FontWeight.w600)),
+                                icon: const Icon(Icons.logout, color: AppColors.primary, size: 18),
+                                label: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Check-Out', style: TextStyle(color: AppColors.primary, fontSize: 15, fontWeight: FontWeight.w600)),
+                                ),
                                 style: OutlinedButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(vertical: 18),
                                   side: const BorderSide(color: AppColors.primary, width: 1.5),
@@ -594,8 +615,9 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceAround,
                               children: [
-                                Text('Check-in: $checkInText', style: AppTextStyles.bodyMedium),
-                                Text('Check-out: $checkOutText', style: AppTextStyles.bodyMedium),
+                                Flexible(child: Text('Check-in: $checkInText', style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis)),
+                                const SizedBox(width: 8),
+                                Flexible(child: Text('Check-out: $checkOutText', style: AppTextStyles.bodyMedium, overflow: TextOverflow.ellipsis)),
                               ],
                             ),
                           ),
@@ -603,8 +625,10 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
                         // Recent Logs
                         Row(
                           children: [
-                            const Text('Recent Logs', style: AppTextStyles.headlineMedium),
-                            const Spacer(),
+                            const Expanded(
+                              child: Text('Recent Logs', style: AppTextStyles.headlineMedium, overflow: TextOverflow.ellipsis),
+                            ),
+                            const SizedBox(width: 8),
                             GestureDetector(
                               onTap: () {},
                               child: const Text(

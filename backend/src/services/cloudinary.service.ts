@@ -1,18 +1,56 @@
 import cloudinary from '../config/cloudinary';
+import { config } from '../config/index';
 
 export interface CloudinaryUploadResponse {
   secure_url: string;
   public_id: string;
 }
 
+function isCloudinaryConfigured(): boolean {
+  return Boolean(
+    config.cloudinaryName &&
+      config.cloudinaryName !== 'mock_cloud' &&
+      config.cloudinaryKey &&
+      config.cloudinaryKey !== 'mock_api_key' &&
+      config.cloudinarySecret &&
+      config.cloudinarySecret !== 'mock_api_secret'
+  );
+}
+
+function detectMimeType(buffer: Buffer): string {
+  if (buffer.length >= 4) {
+    if (buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46) {
+      return 'application/pdf';
+    }
+    if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
+      return 'image/png';
+    }
+    if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+      return 'image/jpeg';
+    }
+  }
+  return 'application/octet-stream';
+}
+
 /**
- * Upload a file buffer directly to Cloudinary using a stream.
+ * Upload a file buffer directly to Cloudinary using a stream,
+ * or encode to an inline DB-stored data URI when external Cloudinary storage is not configured.
  */
 export const uploadImage = (
   fileBuffer: Buffer,
   folder: string,
   options: { filename?: string; resourceType?: 'image' | 'raw' | 'auto' } = {}
 ): Promise<CloudinaryUploadResponse> => {
+  if (!isCloudinaryConfigured()) {
+    const mime = detectMimeType(fileBuffer);
+    const dataUri = `data:${mime};base64,${fileBuffer.toString('base64')}`;
+    const publicId = `db-${folder.replace(/\//g, '-')}-${Date.now()}`;
+    return Promise.resolve({
+      secure_url: dataUri,
+      public_id: publicId,
+    });
+  }
+
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {

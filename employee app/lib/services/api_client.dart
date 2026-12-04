@@ -136,6 +136,21 @@ class ApiClient {
     }
   }
 
+  Future<http.Response> patch(String endpoint, {Object? body}) async {
+    try {
+      final url = Uri.parse('${AppConfig.apiBaseUrl}$endpoint');
+      final headers = await _getHeaders();
+      final response = await http.patch(
+        url,
+        headers: headers,
+        body: body != null ? jsonEncode(body) : null,
+      );
+      return _handleResponse(response);
+    } on SocketException {
+      throw const SocketException('No internet connection. Please check your network.');
+    }
+  }
+
   Future<http.Response> delete(String endpoint) async {
     try {
       final url = Uri.parse('${AppConfig.apiBaseUrl}$endpoint');

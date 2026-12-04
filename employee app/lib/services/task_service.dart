@@ -10,11 +10,19 @@ class TaskService {
   final ApiClient _apiClient = ApiClient();
 
   Future<List<TaskModel>> getTasks() async {
-    final response = await _apiClient.get(ApiEndpoints.tasks);
+    final response = await _apiClient.get('${ApiEndpoints.tasks}?limit=100');
     final data = jsonDecode(response.body);
     final payload = data['data'] ?? data;
     final List list = payload is List ? payload : (payload['tasks'] ?? []);
     return list.map((item) => TaskModel.fromJson(Map<String, dynamic>.from(item))).toList();
+  }
+
+  Future<TaskModel> getTaskById(String taskId) async {
+    final cleanId = taskId.replaceAll('#T-', '');
+    final response = await _apiClient.get('${ApiEndpoints.tasks}/$cleanId');
+    final data = jsonDecode(response.body);
+    final payload = data['data'] ?? data;
+    return TaskModel.fromJson(Map<String, dynamic>.from(payload['task'] ?? payload));
   }
 
   Future<TaskModel> updateTaskProgress(
@@ -42,7 +50,7 @@ class TaskService {
     );
     final data = jsonDecode(response.body);
     final payload = data['data'] ?? data;
-    return TaskModel.fromJson(payload['task'] ?? payload);
+    return TaskModel.fromJson(Map<String, dynamic>.from(payload['task'] ?? payload));
   }
 
   Future<TaskModel> uploadTaskDocument({
@@ -91,10 +99,11 @@ class TaskService {
     final decoded = jsonDecode(responseBody);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      final payload = decoded['data'] ?? decoded;
-      return TaskModel.fromJson(payload['task'] ?? payload);
+      // Re-fetch authoritative task record from DB so status/progress/client stay in sync
+      return getTaskById(cleanId);
     } else {
-      throw HttpException(decoded['message'] ?? 'Upload failed with status ${response.statusCode}');
+      final msg = decoded['error']?['message'] ?? decoded['message'] ?? 'Upload failed with status ${response.statusCode}';
+      throw HttpException(msg.toString());
     }
   }
 
@@ -108,6 +117,6 @@ class TaskService {
     );
     final data = jsonDecode(response.body);
     final payload = data['data'] ?? data;
-    return TaskModel.fromJson(payload['task'] ?? payload);
+    return TaskModel.fromJson(Map<String, dynamic>.from(payload['task'] ?? payload));
   }
 }

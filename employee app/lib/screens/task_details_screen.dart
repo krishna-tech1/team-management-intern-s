@@ -26,6 +26,10 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
     });
 
     final success = await taskProvider.markTaskAsCompleted(taskId);
+    if (success && context.mounted) {
+      final cleanUid = taskProvider.selectedTask?.employeeId ?? '';
+      await Provider.of<EmployeeProvider>(context, listen: false).loadEmployeeProfile(cleanUid);
+    }
 
     setState(() {
       _isSaving = false;
@@ -95,11 +99,14 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        'TASK ID: ${task.id}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                      Expanded(
+                        child: Text(
+                          'TASK ID: ${task.id}',
+                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
@@ -107,6 +114,7 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(Icons.bolt, size: 13, color: AppColors.accent),
                             const SizedBox(width: 3),
@@ -243,8 +251,8 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text('Zone 4B - Sector Alpha', style: AppTextStyles.titleLarge),
-                  Text(task.location.isNotEmpty ? task.location : 'North Industrial Park, Gateway Way', style: AppTextStyles.bodyMedium),
+                  Text(task.client.isNotEmpty ? task.client : 'Client Site', style: AppTextStyles.titleLarge),
+                  Text(task.location, style: AppTextStyles.bodyMedium),
                 ],
               ),
             ),
@@ -332,6 +340,7 @@ class _WorkProgressStepper extends StatelessWidget {
           final leftStep = steps[i ~/ 2];
           final isDone = leftStep['done'] as bool;
           return Expanded(
+            flex: 1,
             child: Container(
               height: 3,
               color: isDone ? AppColors.accent : AppColors.divider,
@@ -342,35 +351,41 @@ class _WorkProgressStepper extends StatelessWidget {
         final step = steps[stepIndex];
         final isDone = step['done'] as bool;
         final isActive = step['active'] as bool;
-        return Column(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isDone
-                    ? AppColors.accent
-                    : isActive
-                        ? AppColors.primary
-                        : AppColors.divider,
+        return Expanded(
+          flex: 2,
+          child: Column(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isDone
+                      ? AppColors.accent
+                      : isActive
+                          ? AppColors.primary
+                          : AppColors.divider,
+                ),
+                child: Icon(
+                  isDone ? Icons.check : isActive ? Icons.circle : Icons.flag_outlined,
+                  size: 16,
+                  color: Colors.white,
+                ),
               ),
-              child: Icon(
-                isDone ? Icons.check : isActive ? Icons.circle : Icons.flag_outlined,
-                size: 16,
-                color: Colors.white,
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  step['label'] as String,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: isDone ? AppColors.accent : isActive ? AppColors.primary : AppColors.textMuted,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              step['label'] as String,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: isDone ? AppColors.accent : isActive ? AppColors.primary : AppColors.textMuted,
-              ),
-            ),
-          ],
+            ],
+          ),
         );
       }),
     );

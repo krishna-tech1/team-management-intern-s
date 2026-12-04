@@ -183,7 +183,11 @@ class _PerformanceDashboardScreenState extends State<PerformanceDashboardScreen>
                 ),
               ),
               const SizedBox(height: 2),
-              _buildStars(rating),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: _buildStars(rating),
+              ),
             ],
           ),
         ],
@@ -269,19 +273,25 @@ class _PerformanceDashboardScreenState extends State<PerformanceDashboardScreen>
                                 color: Colors.white.withOpacity(0.3),
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.trending_up, size: 13, color: Colors.white),
-                                  SizedBox(width: 4),
-                                  Text('+8.6% vs last month', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w500)),
+                                  const Icon(Icons.task_alt, size: 13, color: Colors.white),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      '${_perfData?['completedTasks'] ?? 0} completed • ${_perfData?['pendingTasks'] ?? 0} pending',
+                                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w500),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
                             const SizedBox(height: 10),
-                            const Text(
-                              "Excellent work this month. You're currently in the top 5% of compliance executives.",
-                              style: TextStyle(color: Colors.white, fontSize: 13),
+                            Text(
+                              'Productivity: ${_perfData?['productivityPercentage'] ?? 0}% • Attendance: ${_perfData?['attendancePercentage'] ?? 0}%',
+                              style: const TextStyle(color: Colors.white, fontSize: 13),
                             ),
                           ],
                         ),
@@ -350,82 +360,111 @@ class _PerformanceDashboardScreenState extends State<PerformanceDashboardScreen>
                       ),
 
                       const SizedBox(height: 24),
-                      // Incentive History
+                      // Incentive History (Live from DB)
                       Row(
                         children: [
-                          const Text('Incentive History', style: AppTextStyles.headlineMedium),
-                          const Spacer(),
-                          GestureDetector(
-                            onTap: () {},
-                            child: const Text('View Reports', style: TextStyle(fontSize: 13, color: Color(0xFF966314), fontWeight: FontWeight.w600)),
+                          const Expanded(
+                            child: Text('Incentive History', style: AppTextStyles.headlineMedium, overflow: TextOverflow.ellipsis),
+                          ),
+                          Text(
+                            '${(_perfData?['incentiveHistory'] as List?)?.length ?? 0} Entries',
+                            style: const TextStyle(fontSize: 13, color: Color(0xFF966314), fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.divider, width: 0.8),
-                        ),
-                        child: Column(
-                          children: [
-                            _IncentiveRow(
-                              month: 'September 2025',
-                              type: 'Performance Bonus',
-                              amount: '₹450.00',
-                              paidDate: 'Paid Oct 05',
+                      Builder(
+                        builder: (_) {
+                          final List incHist = (_perfData?['incentiveHistory'] as List?) ?? [];
+                          if (incHist.isEmpty) {
+                            return Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppColors.divider, width: 0.8),
+                              ),
+                              child: const Text(
+                                'No incentive records recorded yet.',
+                                style: AppTextStyles.bodyMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                          }
+                          return Container(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: AppColors.divider, width: 0.8),
                             ),
-                            const Divider(height: 1, color: AppColors.divider),
-                            _IncentiveRow(
-                              month: 'August 2025',
-                              type: 'Quality Merit',
-                              amount: '₹385.50',
-                              paidDate: 'Paid Sep 05',
+                            child: Column(
+                              children: List.generate(incHist.length, (i) {
+                                final item = incHist[i] as Map;
+                                return Column(
+                                  children: [
+                                    if (i > 0) const Divider(height: 1, color: AppColors.divider),
+                                    _IncentiveRow(
+                                      month: item['month']?.toString() ?? 'Incentive',
+                                      type: 'Status: ${item['status'] ?? 'PENDING'}',
+                                      amount: '₹${item['amount'] ?? 0}',
+                                      paidDate: item['status']?.toString() ?? 'PENDING',
+                                    ),
+                                  ],
+                                );
+                              }),
                             ),
-                            const Divider(height: 1, color: AppColors.divider),
-                            _IncentiveRow(
-                              month: 'July 2025',
-                              type: 'Loyalty Program',
-                              amount: '₹412.00',
-                              paidDate: 'Paid Aug 05',
-                            ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 24),
-                      // Recent Achievements
+                      // Recent Achievements (Live from DB)
                       Row(
                         children: [
-                          const Text('Recent Achievements', style: AppTextStyles.headlineMedium),
-                          const Spacer(),
-                          GestureDetector(
-                            onTap: () {},
-                            child: const Text('View All', style: TextStyle(fontSize: 13, color: Color(0xFF966314), fontWeight: FontWeight.w500)),
+                          const Expanded(
+                            child: Text('Recent Achievements', style: AppTextStyles.headlineMedium, overflow: TextOverflow.ellipsis),
+                          ),
+                          Text(
+                            '${(_perfData?['achievements'] as List?)?.length ?? 0} Unlocked',
+                            style: const TextStyle(fontSize: 13, color: Color(0xFF966314), fontWeight: FontWeight.w500),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      SizedBox(
-                        height: 130,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          children: [
-                            const _AchievementCard(label: 'Top Performer', subtitle: 'October 2025', icon: Icons.emoji_events),
-                            const SizedBox(width: 10),
-                            const _AchievementCard(label: 'Always On Time', subtitle: '15 Day Streak', icon: Icons.alarm_on),
-                            const SizedBox(width: 10),
-                            const _AchievementCard(label: 'Quality Star', subtitle: 'September 2025', icon: Icons.star),
-                            if (_perfData?['achievements'] != null)
-                              ...(_perfData!['achievements'] as List).map(
-                                (ach) => Padding(
-                                  padding: const EdgeInsets.only(left: 10),
-                                  child: _AchievementCard(label: ach.toString(), subtitle: 'Milestone Achieved', icon: Icons.workspace_premium),
-                                ),
+                      Builder(
+                        builder: (_) {
+                          final List achs = (_perfData?['achievements'] as List?) ?? [];
+                          if (achs.isEmpty) {
+                            return Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: AppColors.divider, width: 0.8),
                               ),
-                          ],
-                        ),
+                              child: const Text(
+                                'Complete tasks and attendance milestones to unlock achievements.',
+                                style: AppTextStyles.bodyMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                          }
+                          return SizedBox(
+                            height: 130,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: achs.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 10),
+                              itemBuilder: (_, idx) => _AchievementCard(
+                                label: achs[idx].toString(),
+                                subtitle: 'Milestone Achieved',
+                                icon: Icons.workspace_premium,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 80),
                     ],
