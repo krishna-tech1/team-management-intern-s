@@ -30,6 +30,8 @@ const mapStatus = (s: string): any => {
     'IN_PROGRESS': 'In Progress',
     'COMPLETED': 'Completed',
     'WAITING_FOR_CLIENT': 'Waiting for Client',
+    'ON_HOLD': 'On Hold',
+    'OVERDUE': 'Overdue',
     'REVIEW': 'Review'
   };
   return map[s] || 'Pending';
@@ -37,7 +39,7 @@ const mapStatus = (s: string): any => {
 
 const mapTask = (task: any): Task => {
   const latestUpdate = task.workUpdates?.[0];
-  const progress = latestUpdate?.progress ?? 0;
+  const progress = latestUpdate?.progress ?? (task.status === 'COMPLETED' ? 100 : 0);
   const attachments = (latestUpdate?.attachments || []).map((a: any) => a.fileName);
 
   return {
@@ -52,6 +54,8 @@ const mapTask = (task: any): Task => {
     progress,
     dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '',
     attachments,
+    latestUpdate: latestUpdate || null,
+    workUpdates: task.workUpdates || [],
     timeline: [],
     workLogs: [],
     statusHistory: []
@@ -67,6 +71,9 @@ export const taskService = {
   getTaskById: async (id: string): Promise<Task> => {
     const raw = await apiClient.get(`${getPrefix()}/tasks/${id}`);
     return mapTask(raw);
+  },
+  getTaskDetail: async (id: string): Promise<any> => {
+    return apiClient.get(`${getPrefix()}/tasks/${id}`);
   },
   createTask: async (task: any): Promise<Task> => {
     const payload = {

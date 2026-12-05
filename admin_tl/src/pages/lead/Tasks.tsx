@@ -193,6 +193,7 @@ export default function LeadTasks() {
                       <div>
                         <div className="text-sm font-bold text-ink">{t.name}</div>
                         <div className="text-xs text-ink-muted mt-1">Client: {t.client}</div>
+                        <div className="text-xs font-semibold text-amber-700 mt-1">Progress: {t.progress}%</div>
                       </div>
                       <div className="text-xs text-ink-muted text-right">
                         <div className="text-xs font-semibold text-amber-700">{t.priority}</div>
@@ -216,6 +217,7 @@ export default function LeadTasks() {
                       <div>
                         <div className="text-sm font-bold text-ink">{t.name}</div>
                         <div className="text-xs text-ink-muted mt-1">Client: {t.client}</div>
+                        <div className="text-xs font-semibold text-emerald-700 mt-1">Progress: {t.progress}%</div>
                       </div>
                       <div className="text-xs text-ink-muted flex items-center gap-1"><Calendar className="h-3 w-3 text-ink-muted" /> {t.dueDate}</div>
                     </div>
@@ -236,6 +238,7 @@ export default function LeadTasks() {
                       <div>
                         <div className="text-sm font-bold text-ink">{t.name}</div>
                         <div className="text-xs text-ink-muted mt-1">Client: {t.client}</div>
+                        <div className="text-xs font-semibold text-emerald-700 mt-1">Progress: {t.progress}%</div>
                       </div>
                       <div className="text-xs text-ink-muted flex items-center gap-1"><Calendar className="h-3 w-3 text-ink-muted" /> {t.dueDate}</div>
                     </div>
@@ -256,6 +259,7 @@ export default function LeadTasks() {
                       <div>
                         <div className="text-sm font-bold text-ink">{t.name}</div>
                         <div className="text-xs text-ink-muted mt-1">Client: {t.client}</div>
+                        <div className="text-xs font-semibold text-emerald-700 mt-1">Progress: {t.progress}%</div>
                       </div>
                       <div className="text-xs text-ink-muted flex items-center gap-1"><Calendar className="h-3 w-3 text-ink-muted" /> {t.dueDate}</div>
                     </div>

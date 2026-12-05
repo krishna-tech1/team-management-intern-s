@@ -51,6 +51,11 @@ export const getAllTasks = async (
         assignedEmployee: {
           select: { id: true, firstName: true, lastName: true, email: true, department: true },
         },
+        workUpdates: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          include: { attachments: true },
+        },
       },
       orderBy: { createdAt: 'desc' },
     }),
@@ -72,6 +77,15 @@ export const getTaskById = async (id: number) => {
       workLogs: {
         orderBy: { createdAt: 'desc' },
         include: {
+          employee: {
+            select: { id: true, firstName: true, lastName: true },
+          },
+        },
+      },
+      workUpdates: {
+        orderBy: { createdAt: 'desc' },
+        include: {
+          attachments: true,
           employee: {
             select: { id: true, firstName: true, lastName: true },
           },

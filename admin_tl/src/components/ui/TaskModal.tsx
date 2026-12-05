@@ -104,6 +104,39 @@ export function TaskModal({ task, open, onClose, onSave, onDelete }: {
             </div>
 
             <div className="sm:col-span-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
+                <span>Progress</span>
+                <span className="text-ink">{form.progress ?? 0}%</span>
+              </div>
+              <div className="mt-1 h-2 w-full rounded-full bg-line-soft">
+                <div className="h-2 rounded-full bg-amber" style={{ width: `${form.progress ?? 0}%` }} />
+              </div>
+              {form.latestUpdate && (
+                <div className="mt-3 rounded-lg border border-line bg-surface p-3 text-xs">
+                  <div className="font-semibold text-ink">Latest Work Update: {form.latestUpdate.title}</div>
+                  {(form.latestUpdate.remarks || form.latestUpdate.description) && (
+                    <div className="mt-1 text-ink-muted">{form.latestUpdate.remarks || form.latestUpdate.description}</div>
+                  )}
+                  {Array.isArray(form.latestUpdate.attachments) && form.latestUpdate.attachments.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {form.latestUpdate.attachments.map((att: any) => (
+                        <a
+                          key={att.id}
+                          href={att.fileUrl || att.filePath}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-amber-700 underline"
+                        >
+                          {att.fileName}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="sm:col-span-2">
               <label className="text-xs font-semibold text-ink-muted">Notes</label>
               <textarea
                 value={form.shortNote}

@@ -19,6 +19,7 @@ export const getTLTasks = async (
     isDeleted: false,
     OR: [
       { assignedEmployeeId: { in: memberIds } },
+      { assignments: { some: { employeeId: { in: memberIds } } } },
       { assignedEmployeeId: null },
     ],
   };
@@ -46,6 +47,11 @@ export const getTLTasks = async (
       include: {
         client: { select: { id: true, companyName: true } },
         assignedEmployee: { select: { id: true, firstName: true, lastName: true } },
+        workUpdates: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          include: { attachments: true },
+        },
       },
       orderBy: { createdAt: 'desc' },
     }),
@@ -119,7 +125,11 @@ export const updateTLTask = async (
     where: {
       id: taskId,
       isDeleted: false,
-      OR: [{ assignedEmployeeId: { in: memberIds } }, { assignedEmployeeId: null }],
+      OR: [
+        { assignedEmployeeId: { in: memberIds } },
+        { assignments: { some: { employeeId: { in: memberIds } } } },
+        { assignedEmployeeId: null },
+      ],
     },
   });
   if (!task) throw new Error('Task not found or not accessible');

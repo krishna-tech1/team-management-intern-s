@@ -78,10 +78,10 @@ class _DocumentCenterScreenState extends State<DocumentCenterScreen> {
       if (picked != null && picked.path != null) {
         final file = File(picked.path!);
         final size = file.lengthSync();
-        if (size > 25 * 1024 * 1024) {
+        if (size > 10 * 1024 * 1024) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('File size must be under 25MB.'), backgroundColor: Colors.red),
+              const SnackBar(content: Text('File size must be under 10MB.'), backgroundColor: Colors.red),
             );
           }
           return;
@@ -189,7 +189,7 @@ class _DocumentCenterScreenState extends State<DocumentCenterScreen> {
             const Text('Upload Progress Document', style: AppTextStyles.displayMedium),
             const SizedBox(height: 6),
             const Text(
-              'Select a document (PDF, DOC/DOCX, JPG/PNG) to submit progress updates. Maximum file size 25MB.',
+              'Select a document (PDF, DOC/DOCX, JPG/PNG) to submit progress updates. Maximum file size 10MB.',
               style: AppTextStyles.bodyMedium,
             ),
             const SizedBox(height: 20),

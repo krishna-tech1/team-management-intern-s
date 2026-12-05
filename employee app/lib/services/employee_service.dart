@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:http/http.dart' as http;
+import '../core/app_config.dart';
 import 'api_client.dart';
 import 'api_endpoints.dart';
 import '../models/employee.dart';
@@ -24,12 +27,22 @@ class EmployeeService {
   }
 
   Future<String> uploadProfilePicture(String localImagePath) async {
-    // Note: Multipart files upload placeholder pattern
-    final response = await _apiClient.post(
-      ApiEndpoints.uploadAvatar,
-      body: {'filePath': localImagePath},
-    );
-    final data = jsonDecode(response.body);
+    final token = await _apiClient.getToken();
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}${ApiEndpoints.uploadAvatar}');
+    final request = http.MultipartRequest('PUT', uri);
+    if (token != null && token.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+    request.headers['Accept'] = 'application/json';
+    request.files.add(await http.MultipartFile.fromPath('profilePhoto', localImagePath));
+
+    final streamedResponse = await request.send();
+    final responseBody = await streamedResponse.stream.bytesToString();
+    final data = jsonDecode(responseBody);
+    if (streamedResponse.statusCode < 200 || streamedResponse.statusCode >= 300) {
+      final msg = data['error']?['message'] ?? data['message'] ?? 'Profile photo upload failed';
+      throw HttpException(msg.toString());
+    }
     final payload = data['data'] ?? data;
     return payload['profilePictureUrl']?.toString() ?? payload['profilePhotoUrl']?.toString() ?? '';
   }

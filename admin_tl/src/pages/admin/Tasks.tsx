@@ -91,10 +91,11 @@ export default function AdminTasks() {
     })
   }, [debouncedQ, filterStatus, filterPriority, tasksList])
 
-  const notStartedTasks = useMemo(() => filteredTasks.filter(t => t.status === 'Not Started'), [filteredTasks])
+  const pendingTasks = useMemo(() => filteredTasks.filter(t => (t.status as string) === 'Pending' || t.status === 'Not Started'), [filteredTasks])
   const inProgressTasks = useMemo(() => filteredTasks.filter(t => t.status === 'In Progress'), [filteredTasks])
-  const waitingForClientTasks = useMemo(() => filteredTasks.filter(t => t.status === 'Waiting For Client'), [filteredTasks])
+  const waitingForClientTasks = useMemo(() => filteredTasks.filter(t => (t.status as string) === 'Waiting for Client' || t.status === 'Waiting For Client'), [filteredTasks])
   const reviewTasks = useMemo(() => filteredTasks.filter(t => t.status === 'Review'), [filteredTasks])
+  const completedTasks = useMemo(() => filteredTasks.filter(t => t.status === 'Completed'), [filteredTasks])
 
   return (
     <div>
@@ -121,11 +122,11 @@ export default function AdminTasks() {
               </div>
               <select value={filterStatus} onChange={(e) => { setFilterStatus(e.target.value) }} className="h-10 rounded-lg border border-line bg-surface px-3 text-sm w-full md:w-auto">
                 <option value="">All Statuses</option>
-                <option>Not Started</option>
+                <option>Pending</option>
                 <option>In Progress</option>
-                <option>Waiting For Client</option>
+                <option>Waiting for Client</option>
+                <option>Review</option>
                 <option>Completed</option>
-                <option>Overdue</option>
               </select>
               <select value={filterPriority} onChange={(e) => { setFilterPriority(e.target.value) }} className="h-10 rounded-lg border border-line bg-surface px-3 text-sm w-full md:w-auto">
                 <option value="">All Priorities</option>
@@ -139,19 +140,19 @@ export default function AdminTasks() {
             <Button variant="primary" className="px-6 py-3 text-sm mt-3 md:mt-0" onClick={() => navigate('/tasks/create')}>+ Create Task</Button>
           </div>
 
-          {/* Top Not Started container */}
+          {/* Top Pending container */}
           <div className="rounded-xl bg-surface p-6 mb-8 border border-line">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <span className="h-2 w-2 rounded-full bg-ink-muted inline-block"></span>
-                <div className="text-sm font-semibold uppercase text-ink-muted">NOT STARTED</div>
-                <div className="ml-2 text-xs bg-white px-2 py-1 rounded text-ink">{notStartedTasks.length}</div>
+                <div className="text-sm font-semibold uppercase text-ink-muted">PENDING</div>
+                <div className="ml-2 text-xs bg-white px-2 py-1 rounded text-ink">{pendingTasks.length}</div>
               </div>
               <div className="text-sm text-ink-muted">...</div>
             </div>
 
             <div className="flex items-stretch gap-6 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-line/55 scrollbar-track-transparent" style={{ scrollBehavior: 'smooth' }}>
-              {notStartedTasks.map((t) => (
+              {pendingTasks.map((t) => (
                 <div key={t.id} className="w-[320px] md:w-[400px] flex-shrink-0">
                   <Card className="p-6 cursor-pointer h-full hover:border-amber transition-colors flex flex-col justify-between" onClick={() => openTask(t)}>
                     <div className="flex items-start justify-between gap-4">
@@ -165,24 +166,25 @@ export default function AdminTasks() {
                         <div className="mt-6 text-sm flex items-center gap-1 justify-end"><Calendar className="h-4 w-4 text-ink-muted" /> {t.dueDate}</div>
                       </div>
                     </div>
-                    <div className="mt-6 flex items-end">
+                    <div className="mt-6 flex items-end justify-between">
                       <div className="flex items-center gap-2">
                         <Avatar name={t.employee || t.client} size={28} />
                       </div>
+                      <span className="text-xs font-semibold text-ink-muted">{t.progress}%</span>
                     </div>
                   </Card>
                 </div>
               ))}
-              {notStartedTasks.length === 0 && (
+              {pendingTasks.length === 0 && (
                 <div className="w-full py-8 text-center text-sm text-ink-muted bg-white/30 rounded-lg border border-dashed border-line">
-                  No Not Started tasks found.
+                  No pending tasks found.
                 </div>
               )}
             </div>
           </div>
 
           {/* Lower columns */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             <div>
               <div className="text-sm font-semibold uppercase text-ink-muted mb-3 flex items-center justify-between"><span>IN PROGRESS</span><span className="text-xs bg-white px-2 py-1 rounded text-ink">{inProgressTasks.length}</span></div>
               <div className="space-y-4">
@@ -192,6 +194,7 @@ export default function AdminTasks() {
                       <div>
                         <div className="text-sm font-bold text-ink">{t.name}</div>
                         <div className="text-xs text-ink-muted mt-1">Client: {t.client}</div>
+                        <div className="text-xs font-semibold text-amber-700 mt-1">Progress: {t.progress}%</div>
                       </div>
                       <div className="text-xs text-ink-muted text-right">
                         <div className="text-xs font-semibold text-amber-700">{t.priority}</div>
@@ -242,6 +245,27 @@ export default function AdminTasks() {
                 ))}
                 {reviewTasks.length === 0 && (
                   <div className="text-xs text-ink-muted text-center py-4 border border-dashed border-line rounded">No tasks in review.</div>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <div className="text-sm font-semibold uppercase text-ink-muted mb-3 flex items-center justify-between"><span>COMPLETED</span><span className="text-xs bg-white px-2 py-1 rounded text-ink">{completedTasks.length}</span></div>
+              <div className="space-y-4">
+                {completedTasks.map(t => (
+                  <Card key={t.id} className="p-4 cursor-pointer hover:border-amber transition-colors" onClick={() => openTask(t)}>
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <div className="text-sm font-bold text-ink">{t.name}</div>
+                        <div className="text-xs text-ink-muted mt-1">Client: {t.client}</div>
+                        <div className="text-xs font-semibold text-emerald-700 mt-1">Progress: {t.progress}%</div>
+                      </div>
+                      <div className="text-xs text-ink-muted flex items-center gap-1"><Calendar className="h-3 w-3 text-ink-muted" /> {t.dueDate}</div>
+                    </div>
+                  </Card>
+                ))}
+                {completedTasks.length === 0 && (
+                  <div className="text-xs text-ink-muted text-center py-4 border border-dashed border-line rounded">No completed tasks.</div>
                 )}
               </div>
             </div>

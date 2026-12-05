@@ -15,7 +15,7 @@ export default function AdminTaskDetail() {
 
   useEffect(() => {
     if (!id) return
-    taskService.getTaskById(id)
+    taskService.getTaskDetail(id)
       .then((data) => {
         setTask(data)
         setLoading(false)
@@ -54,7 +54,7 @@ export default function AdminTaskDetail() {
 
   // Aggregate work update progress or attachments
   const latestUpdate = task.workUpdates?.[0]
-  const progress = latestUpdate?.progress ?? 0
+  const progress = latestUpdate?.progress ?? (task.status === 'COMPLETED' ? 100 : 0)
   const attachments = latestUpdate?.attachments || []
 
   return (
@@ -88,7 +88,7 @@ export default function AdminTaskDetail() {
                 {attachments.map((a: any) => (
                   <div key={a.id} className="flex items-center gap-3">
                     <FileText className="h-4 w-4 text-gold-dark" />
-                    <a href={a.filePath} target="_blank" rel="noreferrer" className="text-sm text-amber-600 hover:underline">
+                    <a href={a.fileUrl || a.filePath} target="_blank" rel="noreferrer" className="text-sm text-amber-600 hover:underline">
                       {a.fileName} ({a.fileType})
                     </a>
                   </div>
@@ -112,7 +112,9 @@ export default function AdminTaskDetail() {
               <div className="mt-4 border-t pt-3">
                 <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Latest Update</div>
                 <div className="text-sm font-bold text-ink mt-1">{latestUpdate.title}</div>
-                <div className="text-xs text-ink-muted mt-1">{latestUpdate.description}</div>
+                {(latestUpdate.remarks || latestUpdate.description) && (
+                  <div className="text-xs text-ink-muted mt-1">{latestUpdate.remarks || latestUpdate.description}</div>
+                )}
               </div>
             )}
           </div>

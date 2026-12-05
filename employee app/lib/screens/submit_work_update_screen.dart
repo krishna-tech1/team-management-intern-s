@@ -299,7 +299,7 @@ class _SubmitWorkUpdateScreenState extends State<SubmitWorkUpdateScreen> {
                   const Text('Upload Supporting Files', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                   const SizedBox(height: 6),
                   const Text(
-                    'Select photos or documents to submit with this work update. Files must be under 25MB.',
+                    'Select photos or documents to submit with this work update. Files must be under 10MB.',
                     style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
                   ),
                   const SizedBox(height: 16),
