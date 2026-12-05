@@ -74,17 +74,20 @@ const mapBackendToExecutive = (emp: any): Executive => {
   }
 
   // Location address and icon
-  let location = 'Residential Address';
+  let location = 'Not checked in';
   let locationIcon: LocationIcon = 'home';
 
+  const coordsFallback = (lat?: number | null, lon?: number | null) =>
+    lat != null && lon != null ? `${lat.toFixed(5)}, ${lon.toFixed(5)}` : 'Location not recorded';
+
   if (emp.trackingStatus === 'CHECKED_OUT') {
-    location = emp.location?.checkOutAddress || emp.location?.checkInAddress || 'Residential Address';
+    location = emp.location?.checkOutAddress || emp.location?.checkInAddress || coordsFallback(emp.location?.checkOutLatitude ?? emp.location?.checkInLatitude, emp.location?.checkOutLongitude ?? emp.location?.checkInLongitude);
     locationIcon = 'pin';
   } else if (emp.trackingStatus === 'CHECKED_IN') {
-    location = emp.location?.checkInAddress || 'Cyber City, Hub 4';
+    location = emp.location?.checkInAddress || coordsFallback(emp.location?.checkInLatitude, emp.location?.checkInLongitude);
     locationIcon = 'pin';
   } else if (emp.trackingStatus === 'LATE') {
-    location = emp.location?.checkInAddress || 'En-route Sector 62';
+    location = emp.location?.checkInAddress || coordsFallback(emp.location?.checkInLatitude, emp.location?.checkInLongitude);
     locationIcon = 'warning';
   }
 

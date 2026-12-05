@@ -47,11 +47,21 @@ export default function EditEmployeePage() {
   })
   const { errors, isValid, isSubmitting } = formState
 
+  const [reportingOptions, setReportingOptions] = useState<string[]>([])
+
   useEffect(() => {
     if (!id) return
-    employeeService.getEmployeeById(id)
-      .then((data: any) => {
+    Promise.all([
+      employeeService.getEmployeeById(id),
+      employeeService.getEmployees().catch(() => []),
+    ])
+      .then(([data, allEmps]: any) => {
         setEmployee(data)
+        const tlNames = (allEmps || [])
+          .filter((e: any) => e.id !== String(data.id))
+          .map((e: any) => e.name)
+          .filter(Boolean)
+        setReportingOptions(Array.from(new Set(tlNames)))
         const emailPrefix = (data.email || '').split('@')[0]
         
         reset({
@@ -60,17 +70,17 @@ export default function EditEmployeePage() {
           phone: data.phone || '',
           employeeCode: data.employeeCode || `COS-EMP-${data.id}`,
           gender: data.gender || 'Male',
-          dob: data.dob ? new Date(data.dob).toISOString().split('T')[0] : '1995-01-01',
+          dob: data.dob ? new Date(data.dob).toISOString().split('T')[0] : '',
           department: data.department || 'Compliance',
           designation: data.designation || 'Associate',
-          reportingTL: data.reportingTL || 'Vikram Malhotra',
+          reportingTL: data.reportingTL || '',
           employmentType: data.employmentType || 'Full-time',
           joiningDate: data.joiningDate ? new Date(data.joiningDate).toISOString().split('T')[0] : '',
           status: data.status === 'ACTIVE' ? 'Active' : 'Inactive',
-          address: data.address || 'Maker Chambers, Nariman Point',
-          city: data.city || 'Mumbai',
-          state: data.state || 'Maharashtra',
-          pinCode: data.pinCode || '400021',
+          address: data.address || '',
+          city: data.city || '',
+          state: data.state || '',
+          pinCode: data.pinCode || '',
           profilePhoto: data.profilePhotoUrl ? { name: 'profile_photo', data: data.profilePhotoUrl } : undefined,
         })
         setLoading(false)
@@ -270,8 +280,10 @@ export default function EditEmployeePage() {
                   <div>
                     <label className="text-xs font-semibold text-ink-muted">Reporting Team Lead</label>
                     <select {...register('reportingTL')} className="mt-1 h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink">
-                      <option>Vikram Malhotra</option>
-                      <option>Priya Kulkarni</option>
+                      <option value="">Unassigned</option>
+                      {reportingOptions.map((tlName) => (
+                        <option key={tlName} value={tlName}>{tlName}</option>
+                      ))}
                     </select>
                   </div>
                 </div>

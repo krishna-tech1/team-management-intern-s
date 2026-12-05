@@ -68,7 +68,7 @@ function LeadLayout() {
     <ProtectedRoute>
       <AppLayout
         navItems={leadNav}
-        userName={user?.name ?? "Vikram Sharma"}
+        userName={user?.name ?? "Team Lead"}
         userRole={user?.role ?? "Team Lead"}
         searchPlaceholder="Search your team, clients, or tasks..."
         sidebarTitle="Team Lead Console"

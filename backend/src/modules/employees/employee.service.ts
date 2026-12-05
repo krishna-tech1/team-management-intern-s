@@ -117,11 +117,13 @@ export const createEmployee = async (data: {
     data.employeeCode ||
     `FC-${(data.department || 'EMP').toUpperCase().slice(0, 3)}-${String(count + 1).padStart(4, '0')}`;
 
+  const role = (data.role as any) || 'EMPLOYEE';
+
   const user = await prisma.user.create({
     data: {
       email: data.email,
       password: hashed,
-      role: (data.role as any) || 'EMPLOYEE',
+      role,
       mustChangePassword: true,
       employee: {
         create: {
@@ -138,6 +140,16 @@ export const createEmployee = async (data: {
           profilePhotoPublicId: data.profilePhotoPublicId,
         },
       },
+      ...(role === 'TEAM_LEAD'
+        ? {
+            teamLead: {
+              create: {
+                teamName: data.department || 'Compliance',
+                department: data.department || 'Compliance',
+              },
+            },
+          }
+        : {}),
     },
     include: { employee: true },
   });

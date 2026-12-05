@@ -1,6 +1,7 @@
-import { useState } from "react"
-import { type Client } from "@/data/clients"
+import { useEffect, useState } from "react"
 import { clientService } from "@/services/clientService"
+import { employeeService } from "@/services/employeeService"
+import { type Employee } from "@/data/employees"
 import { toast } from "@/components/ui/Toast"
 import { useNavigate } from "react-router-dom"
 import { Building2, Check, ChevronRight, Info, ShieldCheck, ListChecks } from "lucide-react"
@@ -33,9 +34,18 @@ export function OnboardClientView({ basePath }: { basePath: string }) {
   const [step, setStep] = useState(0)
   const [selectedServices, setSelectedServices] = useState<string[]>(["gst"])
   const [company, setCompany] = useState("")
+  const [address, setAddress] = useState("")
+  const [pan, setPan] = useState("")
+  const [gstin, setGstin] = useState("")
   const [contactPerson, setContactPerson] = useState("")
   const [contactEmail, setContactEmail] = useState("")
   const [contactMobile, setContactMobile] = useState("")
+  const [assignedEmployeeId, setAssignedEmployeeId] = useState("")
+  const [employeesList, setEmployeesList] = useState<Employee[]>([])
+
+  useEffect(() => {
+    employeeService.getEmployees().then(setEmployeesList).catch(console.error)
+  }, [])
 
   function toggleService(id: string) {
     setSelectedServices((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
@@ -70,17 +80,29 @@ export function OnboardClientView({ basePath }: { basePath: string }) {
     return true;
   }
 
+  function getServiceType(): 'GST + MCA' | 'GST' | 'MCA Only' | 'Audit' {
+    const hasGst = selectedServices.includes('gst')
+    const hasMca = selectedServices.includes('mca')
+    const hasAudit = selectedServices.includes('audit')
+    if (hasGst && hasMca) return 'GST + MCA'
+    if (hasMca) return 'MCA Only'
+    if (hasAudit && !hasGst) return 'Audit'
+    return 'GST'
+  }
+
   async function doSave() {
     if (!validateStep0()) return;
     try {
       await clientService.createClient({
-        company: company || `New Client ${Date.now()}`,
-        contactPerson: contactPerson || 'Primary Contact',
-        contactMobile: contactMobile,
-        contactEmail: contactEmail,
-        gstin: '',
-        pan: '',
-        address: '',
+        company: company.trim(),
+        contactPerson: contactPerson.trim(),
+        contactMobile: contactMobile.trim(),
+        contactEmail: contactEmail.trim(),
+        gstin: gstin.trim(),
+        pan: pan.trim(),
+        address: address.trim(),
+        serviceType: getServiceType(),
+        ...(assignedEmployeeId ? { assignedEmployeeId: Number(assignedEmployeeId) } : {}),
       } as any);
       toast({ type: 'success', message: 'Client onboarded successfully!' });
       navigate(basePath);
@@ -197,6 +219,8 @@ export function OnboardClientView({ basePath }: { basePath: string }) {
                 <Field label="Registered Address">
                   <textarea
                     rows={3}
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
                     className="w-full rounded-lg border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-muted focus:border-amber focus:outline-none focus:ring-2 focus:ring-amber/20"
                     placeholder="Flat/Plot No, Building Name, Street, Locality"
                   />
@@ -246,19 +270,30 @@ export function OnboardClientView({ basePath }: { basePath: string }) {
               <ShieldCheck className="h-5 w-5" /> Compliance Identifiers
             </h2>
             <div className="flex flex-wrap items-end gap-4">
-              <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="PAN Card">
-                  <input className={inputCls} placeholder="ABCDE1234F" />
+                  <input value={pan} onChange={(e) => setPan(e.target.value.toUpperCase())} className={inputCls} placeholder="ABCDE1234F" />
                 </Field>
                 <Field label="GSTIN Number">
-                  <input className={inputCls} placeholder="27AAAAA0000A1Z5" />
-                </Field>
-                <Field label="TAN (TDS Account)">
-                  <input className={inputCls} placeholder="MUMB00123C" />
+                  <input value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} className={inputCls} placeholder="27AAAAA0000A1Z5" />
                 </Field>
               </div>
               <div className="ml-2 flex items-center">
-                <Button variant="dark" className="h-11 w-36" style={{ height: 44, backgroundColor: '#111827', boxShadow: 'none' }}>
+                <Button
+                  type="button"
+                  variant="dark"
+                  className="h-11 w-36"
+                  style={{ height: 44, backgroundColor: '#111827', boxShadow: 'none' }}
+                  onClick={() => {
+                    const panOk = !pan || /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)
+                    const gstOk = !gstin || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)
+                    if (panOk && gstOk) {
+                      toast({ type: 'success', message: 'PAN / GSTIN format verified' })
+                    } else {
+                      toast({ type: 'error', message: 'Invalid PAN or GSTIN format' })
+                    }
+                  }}
+                >
                   Verify
                 </Button>
               </div>
@@ -347,29 +382,18 @@ export function OnboardClientView({ basePath }: { basePath: string }) {
       {step === 2 && (
         <Card className="p-6">
           <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-gold-dark">
-            <ListChecks className="h-5 w-5" /> Team &amp; Billing
+            <ListChecks className="h-5 w-5" /> Team Assignment
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Assign Team Lead">
-              <select className={inputCls} value={contactPerson} onChange={(e) => setContactPerson(e.target.value)}>
-                <option value="">Select</option>
-                <option value="Vikram Sharma">Vikram Sharma</option>
-                <option value="Priyanka Lal">Priyanka Lal</option>
-                <option value="Arjun Kapoor">Arjun Kapoor</option>
+            <Field label="Assign Employee / Team Lead">
+              <select className={inputCls} value={assignedEmployeeId} onChange={(e) => setAssignedEmployeeId(e.target.value)}>
+                <option value="">Unassigned</option>
+                {employeesList.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.name} ({emp.designation || emp.department})
+                  </option>
+                ))}
               </select>
-            </Field>
-            <Field label="Billing Cycle">
-              <select className={inputCls}>
-                <option>Monthly</option>
-                <option>Quarterly</option>
-                <option>Annual</option>
-              </select>
-            </Field>
-            <Field label="Monthly Retainer (₹)">
-              <input className={inputCls} placeholder="4500" />
-            </Field>
-            <Field label="Onboarding Date">
-              <input type="date" className={inputCls} defaultValue="2026-06-13" />
             </Field>
           </div>
         </Card>

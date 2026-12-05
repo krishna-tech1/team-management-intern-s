@@ -1,23 +1,29 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { ArrowLeft, FileText, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Card, CardHeader } from "@/components/ui/Card"
 import Spinner from "@/components/ui/Spinner"
+import TaskModal from "@/components/ui/TaskModal"
+import { toast } from "@/components/ui/Toast"
 import { taskService } from "@/services/taskService"
 
 export default function AdminTaskDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [task, setTask] = useState<any>(null)
+  const [mappedTask, setMappedTask] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [modalOpen, setModalOpen] = useState(false)
 
-  useEffect(() => {
+  const loadTask = useCallback(() => {
     if (!id) return
-    taskService.getTaskDetail(id)
-      .then((data) => {
-        setTask(data)
+    setLoading(true)
+    Promise.all([taskService.getTaskDetail(id), taskService.getTaskById(id)])
+      .then(([raw, mapped]) => {
+        setTask(raw)
+        setMappedTask(mapped)
         setLoading(false)
       })
       .catch((err) => {
@@ -25,6 +31,31 @@ export default function AdminTaskDetail() {
         setLoading(false)
       })
   }, [id])
+
+  useEffect(() => {
+    loadTask()
+  }, [loadTask])
+
+  async function saveTask(updated: any) {
+    try {
+      await taskService.updateTask(updated.id, updated)
+      toast({ type: 'success', message: 'Task updated successfully' })
+      loadTask()
+    } catch (err: any) {
+      toast({ type: 'error', message: err.message || 'Failed to update task' })
+    }
+  }
+
+  async function deleteTask(taskId: string) {
+    if (!confirm('Are you sure you want to delete this task?')) return
+    try {
+      await taskService.deleteTask(taskId)
+      toast({ type: 'success', message: 'Task deleted successfully' })
+      navigate('/tasks')
+    } catch (err: any) {
+      toast({ type: 'error', message: err.message || 'Failed to delete task' })
+    }
+  }
 
   if (error) {
     return (
@@ -69,7 +100,7 @@ export default function AdminTaskDetail() {
           <p className="mt-1 text-sm text-ink-muted">{task.description || 'No description provided'}</p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" disabled>Edit</Button>
+          <Button variant="outline" onClick={() => setModalOpen(true)}>Edit</Button>
         </div>
       </div>
 
@@ -120,6 +151,13 @@ export default function AdminTaskDetail() {
           </div>
         </Card>
       </div>
+      <TaskModal
+        task={mappedTask}
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSave={(t) => { saveTask(t); setModalOpen(false) }}
+        onDelete={(taskId) => { deleteTask(taskId); setModalOpen(false) }}
+      />
     </div>
   )
 }

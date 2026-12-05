@@ -157,7 +157,7 @@ export default function AdminTasks() {
                   <Card className="p-6 cursor-pointer h-full hover:border-amber transition-colors flex flex-col justify-between" onClick={() => openTask(t)}>
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <div className="inline-block px-2 py-1 rounded text-xs font-semibold bg-amber/10 text-amber-700">GST GSTR-1</div>
+                        <div className="inline-block px-2 py-1 rounded text-xs font-semibold bg-amber/10 text-amber-700">TASK #{t.id}</div>
                         <div className="text-lg font-bold text-ink mt-3 leading-snug">{t.name}</div>
                         <div className="text-sm text-ink-muted mt-2">Client: {t.client}</div>
                       </div>

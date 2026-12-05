@@ -91,9 +91,9 @@ export default function Dashboard() {
       ) : (
         <>
           <DashboardGrid>
-            <KpiCard label="Total Clients" value={String(totalClients)} meta="↗ 12%" metaTone="success" sub="Active across jurisdictions" accent="gold" />
-            <KpiCard label="Active Staff" value={String(activeStaff)} meta="Stable" metaTone="neutral" sub="Active field experts" accent="info" />
-            <KpiCard label="Open Tasks" value={String(openTasks)} meta="Active" metaTone="danger" sub="Awaiting review or in progress" accent="warning" />
+            <KpiCard label="Total Clients" value={String(totalClients)} meta={`${stats?.activeClients ?? 0} Active`} metaTone="success" sub="Active across jurisdictions" accent="gold" />
+            <KpiCard label="Active Staff" value={String(activeStaff)} meta={`${activeStaff}/${stats?.employees ?? activeStaff} Active`} metaTone="neutral" sub="Active field experts" accent="info" />
+            <KpiCard label="Open Tasks" value={String(openTasks)} meta={`${inProgressTasksCount} In Progress`} metaTone="danger" sub="Awaiting review or in progress" accent="warning" />
           </DashboardGrid>
 
           <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">

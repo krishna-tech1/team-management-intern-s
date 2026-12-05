@@ -15,6 +15,8 @@ export default function CreateTask() {
   const [dirty, setDirty] = useState(false)
 
   const [name, setName] = useState('')
+  const [taskType, setTaskType] = useState('GST GSTR-1')
+  const [filingPeriod, setFilingPeriod] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState<'Low'|'Medium'|'High'|'Critical'>('Low')
   const [dueDate, setDueDate] = useState('')
@@ -55,9 +57,13 @@ export default function CreateTask() {
     setLoading(true)
     try {
       const dbPriority = priority.toUpperCase() === 'CRITICAL' ? 'URGENT' : priority.toUpperCase()
+      const metaPrefix = [taskType ? `Type: ${taskType}` : '', filingPeriod.trim() ? `Period: ${filingPeriod.trim()}` : '']
+        .filter(Boolean)
+        .join(' | ')
+      const fullDescription = [metaPrefix, description.trim()].filter(Boolean).join('\n')
       const payload = {
         title: name,
-        description: description,
+        description: fullDescription,
         priority: dbPriority,
         dueDate: dueDate ? new Date(dueDate).toISOString() : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
         clientId: parseInt(client),
@@ -99,7 +105,7 @@ export default function CreateTask() {
                 <div className="grid grid-cols-3 gap-3 items-end">
                   <div className="col-span-2">
                     <label className="text-xs font-semibold text-ink-muted">Task Type</label>
-                    <select className="mt-1 h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm" defaultValue="GST GSTR-1" onChange={() => setDirty(true)}>
+                    <select className="mt-1 h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm" value={taskType} onChange={(e) => { setTaskType(e.target.value); setDirty(true) }}>
                       <option>GST GSTR-1</option>
                       <option>GST GSTR-3B</option>
                       <option>ROC Filing</option>
@@ -139,7 +145,7 @@ export default function CreateTask() {
 
                 <div>
                   <label className="text-xs font-semibold text-ink-muted">Filing Month / Period</label>
-                  <input className="mt-1 h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm" placeholder="mm/yyyy" onChange={() => setDirty(true)} />
+                  <input value={filingPeriod} onChange={(e) => { setFilingPeriod(e.target.value); setDirty(true) }} className="mt-1 h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm" placeholder="mm/yyyy" />
                 </div>
               </div>
             </div>

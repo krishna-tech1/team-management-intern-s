@@ -157,7 +157,7 @@ export default function LeadTasks() {
                   <Card className="p-6 cursor-pointer h-full hover:border-amber transition-colors flex flex-col justify-between" onClick={() => openTask(t)}>
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
-                        <div className="inline-block px-2 py-1 rounded text-xs font-semibold bg-amber/10 text-amber-700">GST GSTR-1</div>
+                        <div className="inline-block px-2 py-1 rounded text-xs font-semibold bg-amber/10 text-amber-700">TASK #{t.id}</div>
                         <div className="mt-3 text-lg font-bold text-ink leading-snug break-words">{t.name}</div>
                         <div className="mt-2 truncate text-sm text-ink-muted">Client: {t.client}</div>
                       </div>

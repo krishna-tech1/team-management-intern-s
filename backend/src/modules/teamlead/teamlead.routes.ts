@@ -44,10 +44,39 @@ const admin = [authenticateToken, requireSuperAdmin];
 // Admin team lead management
 router.get('/admin/teamlead', ...admin, async (_req, res) => {
   try {
+    // Ensure any existing TEAM_LEAD user without a TeamLead profile row has one
+    const tlUsersWithoutProfile = await prisma.user.findMany({
+      where: { role: 'TEAM_LEAD', isDeleted: false, teamLead: null },
+      include: { employee: true },
+    });
+    for (const u of tlUsersWithoutProfile) {
+      await prisma.teamLead.create({
+        data: {
+          userId: u.id,
+          teamName: u.employee?.department || 'Compliance',
+          department: u.employee?.department || 'Compliance',
+        },
+      });
+    }
+
     const teamLeads = await prisma.teamLead.findMany({
       include: {
-        user: { select: { email: true, role: true } },
-        teamMembers: { include: { employee: { select: { id: true, firstName: true, lastName: true, email: true } } } },
+        user: {
+          select: {
+            email: true,
+            role: true,
+            employee: {
+              select: { id: true, firstName: true, lastName: true, department: true, designation: true },
+            },
+          },
+        },
+        teamMembers: {
+          include: {
+            employee: {
+              select: { id: true, firstName: true, lastName: true, email: true, department: true, designation: true },
+            },
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });

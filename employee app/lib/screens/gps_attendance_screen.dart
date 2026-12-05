@@ -23,6 +23,7 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
   String _currentAddress = 'Fetching current location...';
   String _permissionStatusText = 'Checking location permission...';
   bool _isLocating = false;
+  bool _showAllLogs = false;
 
   @override
   void initState() {
@@ -630,10 +631,14 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
                             ),
                             const SizedBox(width: 8),
                             GestureDetector(
-                              onTap: () {},
-                              child: const Text(
-                                'VIEW ALL',
-                                style: TextStyle(fontSize: 12, color: AppColors.accent, fontWeight: FontWeight.w600, letterSpacing: 0.5),
+                              onTap: () {
+                                setState(() {
+                                  _showAllLogs = !_showAllLogs;
+                                });
+                              },
+                              child: Text(
+                                _showAllLogs ? 'SHOW RECENT' : 'VIEW ALL',
+                                style: const TextStyle(fontSize: 12, color: AppColors.accent, fontWeight: FontWeight.w600, letterSpacing: 0.5),
                               ),
                             ),
                           ],
@@ -645,7 +650,10 @@ class _GpsAttendanceScreenState extends State<GpsAttendanceScreen> {
                             child: Text('No attendance logs found.', style: AppTextStyles.bodyMedium),
                           )
                         else
-                          ...attProvider.attendanceHistory.map((log) => _AttendanceLogItem(log: log)),
+                          ...(_showAllLogs
+                                  ? attProvider.attendanceHistory
+                                  : attProvider.attendanceHistory.take(5))
+                              .map((log) => _AttendanceLogItem(log: log)),
                         const SizedBox(height: 80),
                       ],
                     ),

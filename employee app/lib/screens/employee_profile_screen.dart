@@ -5,6 +5,7 @@ import '../utils/app_theme.dart';
 import '../widgets/fieldcore_bottom_nav.dart';
 import '../providers/employee_provider.dart';
 import '../providers/auth_provider.dart';
+import 'assigned_tasks_screen.dart';
 import 'login_screen.dart';
 
 class EmployeeProfileScreen extends StatelessWidget {
@@ -22,7 +23,14 @@ class EmployeeProfileScreen extends StatelessWidget {
           style: TextStyle(color: AppColors.accent, fontSize: 20, fontWeight: FontWeight.w700),
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.search, color: AppColors.textPrimary), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.search, color: AppColors.textPrimary),
+            onPressed: () {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => const AssignedTasksScreen()),
+              );
+            },
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: CircleAvatar(

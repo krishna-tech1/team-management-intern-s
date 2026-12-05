@@ -23,16 +23,10 @@ export const getAnalyticsStats = async () => {
   });
 
   // Convert map to array and sort chronologically
-  let monthlyRevenue = Object.keys(revenueMap).map((month) => ({
+  const monthlyRevenue = Object.keys(revenueMap).map((month) => ({
     month,
     revenue: revenueMap[month],
   })).sort((a, b) => a.month.localeCompare(b.month));
-
-  // If empty, provide a clean fallback schema
-  if (monthlyRevenue.length === 0) {
-    const currentMonth = new Date().toISOString().slice(0, 7);
-    monthlyRevenue = [{ month: currentMonth, revenue: 0 }];
-  }
 
   // 3. Employee Performance
   const employees = await prisma.employee.findMany({
@@ -80,15 +74,10 @@ export const getAnalyticsStats = async () => {
     growthMap[month] = (growthMap[month] || 0) + 1;
   });
 
-  let clientGrowth = Object.keys(growthMap).map((month) => ({
+  const clientGrowth = Object.keys(growthMap).map((month) => ({
     month,
     count: growthMap[month],
   })).sort((a, b) => a.month.localeCompare(b.month));
-
-  if (clientGrowth.length === 0) {
-    const currentMonth = new Date().toISOString().slice(0, 7);
-    clientGrowth = [{ month: currentMonth, count: 0 }];
-  }
 
   return {
     monthlyRevenue,
